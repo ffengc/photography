@@ -20,14 +20,19 @@
   <link rel="preload" href="../../assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/vendor/photoswipe/photoswipe.css">
 <script>
-  // Arriving from the home page: the photo that was clicked takes part in the view transition.
+  // First render. The photo the visitor came for shows at once if it is already downloaded, otherwise a small
+  // preview of it does; and its frame takes part in the page transition from the home page.
   addEventListener('pagereveal', function (event) {
-    if (!event.viewTransition) return;
-    var target = (location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))) || document.querySelector('.plate');
+    var asked = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var target = asked || document.querySelector('.plate');
     var img = target && target.querySelector('img');
     if (!img) return;
-    img.style.viewTransitionName = 'photo';
-    event.viewTransition.finished.finally(function () { img.style.viewTransitionName = ''; });
+    var frame = img.parentNode;
+    if (img.complete && img.naturalWidth) img.classList.add('is-loaded', 'is-instant');
+    else if (frame.dataset.thumb) frame.style.backgroundImage = 'url("' + frame.dataset.thumb + '")';
+    if (!event.viewTransition || !asked) return;  // previous/next links have no photo to fly in: they just cross-fade
+    frame.style.viewTransitionName = 'photo';
+    event.viewTransition.finished.finally(function () { frame.style.viewTransitionName = ''; });
   });
 </script>
   <link rel="stylesheet" href="../../assets/css/style.css">
@@ -56,7 +61,7 @@
 
 <div class="plates" id="gallery">
   <figure class="plate" id="p-img-4430">
-    <a class="plate__link" href="../../photos/lugard-road-hong-kong/cc71ecd501f1-l.webp" data-pswp-width="2048" data-pswp-height="1365" style="--ar: 1.5004; --ph: #283f54">
+    <a class="plate__link" href="../../photos/lugard-road-hong-kong/cc71ecd501f1-l.webp" data-pswp-width="2048" data-pswp-height="1365" data-thumb="../../photos/lugard-road-hong-kong/cc71ecd501f1-s.webp" style="--ar: 1.5004; --ph: #283f54">
       <img class="fade" src="../../photos/lugard-road-hong-kong/cc71ecd501f1-l.webp" width="2048" height="1365" alt="Lugard Road, Hong Kong" loading="eager" decoding="async" draggable="false">
     </a>
     <figcaption class="plate__label">
@@ -65,7 +70,7 @@
     </figcaption>
   </figure>
   <figure class="plate" id="p-img-4429">
-    <a class="plate__link" href="../../photos/lugard-road-hong-kong/4458230fe06a-l.webp" data-pswp-width="2048" data-pswp-height="1365" style="--ar: 1.5004; --ph: #283849">
+    <a class="plate__link" href="../../photos/lugard-road-hong-kong/4458230fe06a-l.webp" data-pswp-width="2048" data-pswp-height="1365" data-thumb="../../photos/lugard-road-hong-kong/4458230fe06a-s.webp" style="--ar: 1.5004; --ph: #283849">
       <img class="fade" src="../../photos/lugard-road-hong-kong/4458230fe06a-l.webp" width="2048" height="1365" alt="Lugard Road, Hong Kong" loading="eager" decoding="async" draggable="false">
     </a>
     <figcaption class="plate__label">
@@ -74,7 +79,7 @@
     </figcaption>
   </figure>
   <figure class="plate" id="p-img-4428">
-    <a class="plate__link" href="../../photos/lugard-road-hong-kong/b0a99ca4bd55-l.webp" data-pswp-width="2048" data-pswp-height="1365" style="--ar: 1.5004; --ph: #262e37">
+    <a class="plate__link" href="../../photos/lugard-road-hong-kong/b0a99ca4bd55-l.webp" data-pswp-width="2048" data-pswp-height="1365" data-thumb="../../photos/lugard-road-hong-kong/b0a99ca4bd55-s.webp" style="--ar: 1.5004; --ph: #262e37">
       <img class="fade" src="../../photos/lugard-road-hong-kong/b0a99ca4bd55-l.webp" width="2048" height="1365" alt="Lugard Road, Hong Kong" loading="lazy" decoding="async" draggable="false">
     </a>
     <figcaption class="plate__label">
@@ -83,7 +88,7 @@
     </figcaption>
   </figure>
   <figure class="plate" id="p-img-4427">
-    <a class="plate__link" href="../../photos/lugard-road-hong-kong/feed95675468-l.webp" data-pswp-width="2048" data-pswp-height="1365" style="--ar: 1.5004; --ph: #1d1916">
+    <a class="plate__link" href="../../photos/lugard-road-hong-kong/feed95675468-l.webp" data-pswp-width="2048" data-pswp-height="1365" data-thumb="../../photos/lugard-road-hong-kong/feed95675468-s.webp" style="--ar: 1.5004; --ph: #1d1916">
       <img class="fade" src="../../photos/lugard-road-hong-kong/feed95675468-l.webp" width="2048" height="1365" alt="Lugard Road, Hong Kong" loading="lazy" decoding="async" draggable="false">
     </a>
     <figcaption class="plate__label">
@@ -120,6 +125,13 @@
     </div>
   </footer>
 
+  <script type="speculationrules">
+    {
+      "prefetch": [
+        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
   <script type="module" src="../../assets/js/theme.js"></script>
 <script type="module" src="../../assets/js/work.js"></script>
   <script>

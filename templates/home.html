@@ -4,11 +4,40 @@
 <span class="tile__caption"><span class="tile__title">{{ t.title }}</span><span class="tile__date">{{ t.date }}</span></span>
 {% endmacro %}
 
+{# The other photos of a series, in a row under its cover. #}
+{% macro strip(t) %}
+{% if t.strip or t.more %}
+<span class="strip" aria-hidden="true">
+  {% for s in t.strip %}
+  <span class="strip__thumb" style="--ph: {{ s.color }}; aspect-ratio: {{ s.w }} / {{ s.h }}"><img class="fade" src="{{ s.src }}" width="{{ s.w }}" height="{{ s.h }}" alt="" loading="lazy" decoding="async" draggable="false"></span>
+  {% endfor %}
+  {% if t.more %}
+  <span class="strip__more">+{{ t.more }}</span>
+  {% endif %}
+</span>
+{% endif %}
+{% endmacro %}
+
+{% macro label(t) %}{% if t.count > 1 %} aria-label="{{ t.title }}, {{ t.count }} photographs"{% endif %}{% endmacro %}
+
+{# One work in the grid: its cover, the row of its other photos, and its name. #}
 {% macro tile(t, extra='') %}
-<a class="tile reveal{{ extra }}" href="{{ t.href }}" data-ar="{{ t.ar }}">
+<a class="tile reveal{{ extra }}" href="{{ t.href }}" data-ar="{{ t.ar }}"{% if t.strip or t.more %} data-strip{% endif %}{{ label(t) }}>
   <span class="tile__frame" style="--ph: {{ t.color }}; aspect-ratio: {{ t.w }} / {{ t.h }}">
-    <img class="fade" src="{{ t.small }}" srcset="{{ t.small }} {{ t.w }}w, {{ t.large }} {{ t.lw }}w" sizes="(min-width: 700px) 46vw, 92vw" width="{{ t.w }}" height="{{ t.h }}" alt="{{ t.alt }}" loading="{{ 'eager' if t.eager else 'lazy' }}" decoding="async" draggable="false">
+    <img class="fade" src="{{ t.small }}" srcset="{{ t.small }} {{ t.w }}w, {{ t.large }} {{ t.lw }}w" sizes="(min-width: 1561px) 704px, (min-width: 1101px) calc(50vw - 76px), (min-width: 701px) calc(50vw - 52px), calc(100vw - 36px)" width="{{ t.w }}" height="{{ t.h }}" alt="{{ t.alt }}" loading="{{ 'eager' if t.eager else 'lazy' }}" decoding="async" draggable="false">
   </span>
+  {{ strip(t) }}
+  {{ caption(t) }}
+</a>
+{% endmacro %}
+
+{# The first work of a view, shown large at the top. #}
+{% macro feature(t, first) %}
+<a class="feature reveal" href="{{ t.href }}" style="--ar: {{ t.ar }}"{{ label(t) }}>
+  <span class="feature__frame" style="--ph: {{ t.color }}">
+    <img class="fade" src="{{ t.large }}" width="{{ t.lw }}" height="{{ t.lh }}" alt="{{ t.alt }}"{% if first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async" draggable="false">
+  </span>
+  {{ strip(t) }}
   {{ caption(t) }}
 </a>
 {% endmacro %}
@@ -16,7 +45,7 @@
 {% block main %}
 <div class="toolbar" hidden>
   <div class="switch" role="group" aria-label="Order">
-    <button type="button" data-view="selected" aria-pressed="true">Selected</button>
+    <button type="button" data-view="curated" aria-pressed="true">Curated</button>
     <button type="button" data-view="timeline" aria-pressed="false">Chronological</button>
   </div>
   <div class="switch switch--icons" role="group" aria-label="Photo size">
@@ -29,41 +58,19 @@
   </div>
 </div>
 
-<section class="view" data-view="selected">
-  {% if feature %}
-  <a class="feature reveal" href="{{ feature.href }}">
-    <span class="feature__frame" style="--ar: {{ feature.ar }}; --ph: {{ feature.color }}">
-      <img class="fade" src="{{ feature.large }}" width="{{ feature.lw }}" height="{{ feature.lh }}" alt="{{ feature.alt }}" fetchpriority="high" decoding="async" draggable="false">
-    </span>
-    {{ caption(feature) }}
-  </a>
-  {% endif %}
-  {% if selected %}
-  <h2 class="section-title reveal">Selected Works<sup>{{ selected | length }}</sup></h2>
+{# Both views show every work; only the order differs. #}
+{% for view in views %}
+<section class="view" data-view="{{ view.id }}"{% if not loop.first %} hidden{% endif %}>
+  {% if view.tiles %}
+  {{ feature(view.tiles[0], loop.first) }}
   <div class="masonry">
-    {% for t in selected %}
+    {% for t in view.tiles %}
     {{ tile(t, ' tile--dup' if loop.first else '') }}
     {% endfor %}
   </div>
   {% endif %}
-  {% if rest %}
-  <h2 class="section-title reveal">Archive<sup>{{ rest | length }}</sup></h2>
-  <div class="masonry">
-    {% for t in rest %}
-    {{ tile(t) }}
-    {% endfor %}
-  </div>
-  {% endif %}
 </section>
-
-<section class="view" data-view="timeline" hidden>
-  <h2 class="section-title reveal">All Photographs<sup>{{ timeline | length }}</sup></h2>
-  <div class="masonry">
-    {% for t in timeline %}
-    {{ tile(t) }}
-    {% endfor %}
-  </div>
-</section>
+{% endfor %}
 {% endblock %}
 
 {% block scripts %}

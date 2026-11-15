@@ -6,7 +6,11 @@ site:
   watermark: "© Fengcheng Yu"   # 改水印文字后，所有图片会重新生成
   timeline: newest             # 按时间排时：newest 新的在前，oldest 旧的在前
 
-# 精选：默认页面最上面，按这里的顺序显示（上下挪动就能调顺序）。写法："文件夹名/文件名"
+# 封面和顺序：每组作品在网站上只出现一次，一张大封面，下面一行小图是这组的其他照片。
+# 这里按想要的顺序，列出每组作品的封面，写法："文件夹名/文件名"（上下挪动就能调顺序）。
+#   - 一组写了多张时，第一张是封面，其余的排在小图的最前面。
+#   - 没写到的作品排在后面（按时间），封面自动用最早的一张。
+# 网站上 Curated 页按这里的顺序，Chronological 页按时间，两页内容一样。
 selected:
   - "Lugard Road, Hong Kong/IMG_4430.JPG"   # the best，排第一
   - "Hot Creek Geologic Site, Mammoth Lakes/IMG_7313.JPG"
@@ -34,7 +38,9 @@ selected:
 #   location  拍摄地点，不写就用文件夹名
 #   date      这组照片都没有拍摄时间时，用来排序，例如 2025-11
 #   note      这组作品的一句话
+#   cover     这组作品的封面，写文件名，例如 cover: IMG_0930.jpg（一般不用写：上面 selected 里的第一张就是封面）
 #   camera / lens   给这组里缺少相机信息的照片补上
+#   hidden: true    整个文件夹不发布（里面的照片不会被处理，也不会出现在网站上）
 #   photos    每张照片的信息（键是文件名）：
 #               caption 一句话 / location 地点 / date 拍摄日期（例如 2025-11-27）
 #               camera / lens / focal / aperture / shutter / iso（覆盖自动读到的参数）
@@ -63,6 +69,9 @@ works:
   "Lugard Road, Hong Kong":
     id: lugard-road-hong-kong
     note: ""
+
+  "Personal":
+    hidden: true   # 暂时不发布。以后做"表演照片"栏目时再处理，免得被当成普通作品带水印发出去
 
   "ROW DTLA, Los Angeles":
     id: row-dtla-los-angeles

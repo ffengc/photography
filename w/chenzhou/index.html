@@ -20,14 +20,19 @@
   <link rel="preload" href="../../assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/vendor/photoswipe/photoswipe.css">
 <script>
-  // Arriving from the home page: the photo that was clicked takes part in the view transition.
+  // First render. The photo the visitor came for shows at once if it is already downloaded, otherwise a small
+  // preview of it does; and its frame takes part in the page transition from the home page.
   addEventListener('pagereveal', function (event) {
-    if (!event.viewTransition) return;
-    var target = (location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))) || document.querySelector('.plate');
+    var asked = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var target = asked || document.querySelector('.plate');
     var img = target && target.querySelector('img');
     if (!img) return;
-    img.style.viewTransitionName = 'photo';
-    event.viewTransition.finished.finally(function () { img.style.viewTransitionName = ''; });
+    var frame = img.parentNode;
+    if (img.complete && img.naturalWidth) img.classList.add('is-loaded', 'is-instant');
+    else if (frame.dataset.thumb) frame.style.backgroundImage = 'url("' + frame.dataset.thumb + '")';
+    if (!event.viewTransition || !asked) return;  // previous/next links have no photo to fly in: they just cross-fade
+    frame.style.viewTransitionName = 'photo';
+    event.viewTransition.finished.finally(function () { frame.style.viewTransitionName = ''; });
   });
 </script>
   <link rel="stylesheet" href="../../assets/css/style.css">
@@ -55,27 +60,9 @@
 </header>
 
 <div class="plates" id="gallery">
-  <figure class="plate" id="p-img-2081">
-    <a class="plate__link" href="../../photos/chenzhou/fd121f08688a-l.webp" data-pswp-width="2048" data-pswp-height="1152" style="--ar: 1.7778; --ph: #373831">
-      <img class="fade" src="../../photos/chenzhou/fd121f08688a-l.webp" width="2048" height="1152" alt="Chenzhou" loading="eager" decoding="async" draggable="false">
-    </a>
-    <figcaption class="plate__label">
-      <p class="plate__detail">June 6, 2025</p>
-      <p class="plate__exif">Canon EOS R6 Mark II · RF24-105mm F4 L IS USM · 43mm · f/9 · 1/320s · ISO 100</p>
-    </figcaption>
-  </figure>
-  <figure class="plate" id="p-img-2082">
-    <a class="plate__link" href="../../photos/chenzhou/a34b1b491a39-l.webp" data-pswp-width="2048" data-pswp-height="1152" style="--ar: 1.7778; --ph: #2f3730">
-      <img class="fade" src="../../photos/chenzhou/a34b1b491a39-l.webp" width="2048" height="1152" alt="Chenzhou" loading="eager" decoding="async" draggable="false">
-    </a>
-    <figcaption class="plate__label">
-      <p class="plate__detail">June 6, 2025</p>
-      <p class="plate__exif">Canon EOS R6 Mark II · RF24-105mm F4 L IS USM · 39mm · f/9 · 1/320s · ISO 100</p>
-    </figcaption>
-  </figure>
   <figure class="plate" id="p-img-2083">
-    <a class="plate__link" href="../../photos/chenzhou/2c976cea3b10-l.webp" data-pswp-width="2048" data-pswp-height="1152" style="--ar: 1.7778; --ph: #405358">
-      <img class="fade" src="../../photos/chenzhou/2c976cea3b10-l.webp" width="2048" height="1152" alt="Chenzhou" loading="lazy" decoding="async" draggable="false">
+    <a class="plate__link" href="../../photos/chenzhou/2c976cea3b10-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/chenzhou/2c976cea3b10-s.webp" style="--ar: 1.7778; --ph: #405358">
+      <img class="fade" src="../../photos/chenzhou/2c976cea3b10-l.webp" width="2048" height="1152" alt="Chenzhou" loading="eager" decoding="async" draggable="false">
     </a>
     <figcaption class="plate__label">
       <p class="plate__detail">June 6, 2025</p>
@@ -83,12 +70,30 @@
     </figcaption>
   </figure>
   <figure class="plate" id="p-img-2085">
-    <a class="plate__link" href="../../photos/chenzhou/481b9235ec47-l.webp" data-pswp-width="2048" data-pswp-height="1152" style="--ar: 1.7778; --ph: #3f4b48">
-      <img class="fade" src="../../photos/chenzhou/481b9235ec47-l.webp" width="2048" height="1152" alt="Chenzhou" loading="lazy" decoding="async" draggable="false">
+    <a class="plate__link" href="../../photos/chenzhou/481b9235ec47-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/chenzhou/481b9235ec47-s.webp" style="--ar: 1.7778; --ph: #3f4b48">
+      <img class="fade" src="../../photos/chenzhou/481b9235ec47-l.webp" width="2048" height="1152" alt="Chenzhou" loading="eager" decoding="async" draggable="false">
     </a>
     <figcaption class="plate__label">
       <p class="plate__detail">June 6, 2025</p>
       <p class="plate__exif">Canon EOS R6 Mark II · RF24-105mm F4 L IS USM · 93mm · f/10 · 1/320s · ISO 100</p>
+    </figcaption>
+  </figure>
+  <figure class="plate" id="p-img-2081">
+    <a class="plate__link" href="../../photos/chenzhou/fd121f08688a-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/chenzhou/fd121f08688a-s.webp" style="--ar: 1.7778; --ph: #373831">
+      <img class="fade" src="../../photos/chenzhou/fd121f08688a-l.webp" width="2048" height="1152" alt="Chenzhou" loading="lazy" decoding="async" draggable="false">
+    </a>
+    <figcaption class="plate__label">
+      <p class="plate__detail">June 6, 2025</p>
+      <p class="plate__exif">Canon EOS R6 Mark II · RF24-105mm F4 L IS USM · 43mm · f/9 · 1/320s · ISO 100</p>
+    </figcaption>
+  </figure>
+  <figure class="plate" id="p-img-2082">
+    <a class="plate__link" href="../../photos/chenzhou/a34b1b491a39-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/chenzhou/a34b1b491a39-s.webp" style="--ar: 1.7778; --ph: #2f3730">
+      <img class="fade" src="../../photos/chenzhou/a34b1b491a39-l.webp" width="2048" height="1152" alt="Chenzhou" loading="lazy" decoding="async" draggable="false">
+    </a>
+    <figcaption class="plate__label">
+      <p class="plate__detail">June 6, 2025</p>
+      <p class="plate__exif">Canon EOS R6 Mark II · RF24-105mm F4 L IS USM · 39mm · f/9 · 1/320s · ISO 100</p>
     </figcaption>
   </figure>
 </div>
@@ -120,6 +125,13 @@
     </div>
   </footer>
 
+  <script type="speculationrules">
+    {
+      "prefetch": [
+        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
   <script type="module" src="../../assets/js/theme.js"></script>
 <script type="module" src="../../assets/js/work.js"></script>
   <script>

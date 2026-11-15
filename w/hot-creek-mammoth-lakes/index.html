@@ -20,14 +20,19 @@
   <link rel="preload" href="../../assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/vendor/photoswipe/photoswipe.css">
 <script>
-  // Arriving from the home page: the photo that was clicked takes part in the view transition.
+  // First render. The photo the visitor came for shows at once if it is already downloaded, otherwise a small
+  // preview of it does; and its frame takes part in the page transition from the home page.
   addEventListener('pagereveal', function (event) {
-    if (!event.viewTransition) return;
-    var target = (location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))) || document.querySelector('.plate');
+    var asked = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var target = asked || document.querySelector('.plate');
     var img = target && target.querySelector('img');
     if (!img) return;
-    img.style.viewTransitionName = 'photo';
-    event.viewTransition.finished.finally(function () { img.style.viewTransitionName = ''; });
+    var frame = img.parentNode;
+    if (img.complete && img.naturalWidth) img.classList.add('is-loaded', 'is-instant');
+    else if (frame.dataset.thumb) frame.style.backgroundImage = 'url("' + frame.dataset.thumb + '")';
+    if (!event.viewTransition || !asked) return;  // previous/next links have no photo to fly in: they just cross-fade
+    frame.style.viewTransitionName = 'photo';
+    event.viewTransition.finished.finally(function () { frame.style.viewTransitionName = ''; });
   });
 </script>
   <link rel="stylesheet" href="../../assets/css/style.css">
@@ -55,22 +60,22 @@
 </header>
 
 <div class="plates" id="gallery">
-  <figure class="plate" id="p-img-6726">
-    <a class="plate__link" href="../../photos/hot-creek-mammoth-lakes/246b055466a4-l.webp" data-pswp-width="2048" data-pswp-height="1152" style="--ar: 1.7778; --ph: #4b4038">
-      <img class="fade" src="../../photos/hot-creek-mammoth-lakes/246b055466a4-l.webp" width="2048" height="1152" alt="Hot Creek Geologic Site, Mammoth Lakes" loading="eager" decoding="async" draggable="false">
-    </a>
-    <figcaption class="plate__label">
-      <p class="plate__detail">October 23, 2026</p>
-      <p class="plate__exif">Sony α7C II · E 28-75mm F2.8 A063 · 48mm · f/22 · 1/10s · ISO 100</p>
-    </figcaption>
-  </figure>
   <figure class="plate" id="p-img-7313">
-    <a class="plate__link" href="../../photos/hot-creek-mammoth-lakes/729314682cb8-l.webp" data-pswp-width="2048" data-pswp-height="1152" style="--ar: 1.7778; --ph: #5e5143">
+    <a class="plate__link" href="../../photos/hot-creek-mammoth-lakes/729314682cb8-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/hot-creek-mammoth-lakes/729314682cb8-s.webp" style="--ar: 1.7778; --ph: #5e5143">
       <img class="fade" src="../../photos/hot-creek-mammoth-lakes/729314682cb8-l.webp" width="2048" height="1152" alt="Hot Creek Geologic Site, Mammoth Lakes" loading="eager" decoding="async" draggable="false">
     </a>
     <figcaption class="plate__label">
       <p class="plate__detail">October 23, 2026</p>
       <p class="plate__exif">Sony α7C II · E 28-75mm F2.8 A063 · 56mm · f/4.5 · 1/125s · ISO 100</p>
+    </figcaption>
+  </figure>
+  <figure class="plate" id="p-img-6726">
+    <a class="plate__link" href="../../photos/hot-creek-mammoth-lakes/246b055466a4-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/hot-creek-mammoth-lakes/246b055466a4-s.webp" style="--ar: 1.7778; --ph: #4b4038">
+      <img class="fade" src="../../photos/hot-creek-mammoth-lakes/246b055466a4-l.webp" width="2048" height="1152" alt="Hot Creek Geologic Site, Mammoth Lakes" loading="eager" decoding="async" draggable="false">
+    </a>
+    <figcaption class="plate__label">
+      <p class="plate__detail">October 23, 2026</p>
+      <p class="plate__exif">Sony α7C II · E 28-75mm F2.8 A063 · 48mm · f/22 · 1/10s · ISO 100</p>
     </figcaption>
   </figure>
 </div>
@@ -102,6 +107,13 @@
     </div>
   </footer>
 
+  <script type="speculationrules">
+    {
+      "prefetch": [
+        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
   <script type="module" src="../../assets/js/theme.js"></script>
 <script type="module" src="../../assets/js/work.js"></script>
   <script>

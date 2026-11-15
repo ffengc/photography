@@ -154,8 +154,14 @@ main {
 .switch--icons button::after { display: none; }
 .switch--icons svg { display: block; width: 15px; height: 15px; fill: currentColor; }
 
-/* Cover photo: the first selected work */
-.feature { display: block; margin-top: 36px; }
+/* The first work of a view, shown large. The link is as wide as its cover, so the row of photos and the caption line up with it. */
+.feature {
+  display: block;
+  width: min(100%, calc(76svh * var(--ar)));
+  margin: 36px auto 0;
+  container-type: inline-size;
+}
+.feature + .masonry { margin-top: 120px; }
 
 .feature__frame,
 .plate__link {
@@ -164,7 +170,9 @@ main {
   aspect-ratio: var(--ar);
   margin: 0 auto;
   overflow: hidden;
-  background: var(--ph, var(--line));
+  background-color: var(--ph, var(--line));
+  background-position: center;
+  background-size: cover;
 }
 
 .feature__frame img,
@@ -173,26 +181,10 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1.6s var(--ease), opacity 1s var(--ease);
+  transition: transform 1.6s var(--ease), opacity 0.4s ease;
 }
-.feature:hover img { transform: scale(1.015); }
-.feature .tile__caption { width: min(100%, calc(76svh * var(--ar))); margin: 18px auto 0; }
-
-/* Section titles */
-.section-title {
-  margin: 128px 0 40px;
-  font: 400 clamp(32px, 3.4vw, 48px)/1.05 var(--serif);
-  letter-spacing: -0.005em;
-}
-.section-title sup {
-  position: relative;
-  top: -0.9em;
-  margin-left: 10px;
-  font: 500 11px/1 var(--sans);
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-.view > .section-title:first-child { margin-top: 56px; }
+.feature:hover .feature__frame img { transform: scale(1.015); }
+.feature .tile__caption { margin-top: 18px; }
 
 /* Masonry columns: tiles go into the shortest column (home.js); a plain grid without JavaScript. */
 .masonry {
@@ -207,7 +199,7 @@ main {
 .masonry.is-laid { display: flex; align-items: flex-start; gap: var(--gx); }
 .masonry__col { display: flex; flex: 1 1 0; flex-direction: column; gap: var(--gy); min-width: 0; }
 
-.tile { display: block; }
+.tile { display: block; container-type: inline-size; }
 .tile--dup { display: none; }
 
 .tile__frame { display: block; overflow: hidden; background: var(--ph, var(--line)); }
@@ -215,7 +207,7 @@ main {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 1.4s var(--ease), opacity 1s var(--ease);
+  transition: transform 1.4s var(--ease), opacity 0.4s ease;
 }
 .tile:hover .tile__frame img { transform: scale(1.03); }
 
@@ -232,12 +224,38 @@ main {
 .feature:hover .tile__title { text-decoration-color: currentColor; }
 .tile__date { flex: none; color: var(--muted); }
 
+/* A series shows its other photos in a row under the cover; "+N" stands for the ones that don't fit.
+   The row's height follows the tile's width, so the build knows how many fit (STRIP_* in scripts/build.py). */
+.strip { display: flex; gap: 6px; height: 54px; margin-top: 6px; overflow: hidden; }
+.tile .strip { gap: 0.9cqw; height: 8cqw; margin-top: 0.9cqw; }
+.feature .strip { gap: min(7px, 0.9cqw); height: min(64px, 8cqw); margin-top: min(7px, 0.9cqw); }
+.strip__thumb {
+  flex: none;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ph, var(--line));
+  opacity: 0.86;
+  transition: opacity 0.3s;
+}
+.strip__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.4s ease; }
+.tile:hover .strip__thumb,
+.feature:hover .strip__thumb { opacity: 1; }
+.strip__more {
+  display: flex;
+  align-items: center;
+  padding-left: 4px;
+  font: 500 11px/1 var(--sans);
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
 /* Small photos: more at once, no captions */
 main[data-size="small"] .masonry { --cols: 4; --gx: 16px; --gy: 16px; }
 main[data-size="small"] .tile__caption { display: none; }
 main[data-size="small"] .tile--dup { display: block; }
 main[data-size="small"] .feature { display: none; }
-main[data-size="small"] .feature + .section-title { margin-top: 56px; }
+main[data-size="small"] .feature + .masonry { margin-top: 36px; }
+main[data-size="small"] .strip__more { font-size: 9px; }
 main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
 
 /* Work page: one work (a single photo or a series), shown like an exhibition */
@@ -249,20 +267,16 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
 .work-head__meta { margin: 26px 0 0; color: var(--muted); }
 .work-head__note { max-width: 560px; margin: 28px auto 0; font: italic 400 22px/1.5 var(--serif); }
 
-html.snap { scroll-snap-type: y proximity; }
-
 .plate {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  min-height: 100svh;
   margin: 0;
-  padding: 6svh 0;
-  scroll-snap-align: center;
+  padding: 8svh 0;
 }
-/* The first photo sits right under the title, so title and photo share the first screen. */
-.plate:first-child { min-height: 0; padding-top: 0; }
+/* The first photo sits right under the title, so title and photo share the first screen.
+   A link to it (#p-…) keeps the page at the top instead of scrolling the title away. */
+.plate:first-child { padding-top: 0; scroll-margin-top: 100svh; }
 .plate:first-child .plate__link { width: min(100%, calc(64svh * var(--ar))); }
 .plate__link { cursor: zoom-in; }
 .plate__link:hover img { transform: scale(1.01); }
@@ -311,7 +325,7 @@ html.snap { scroll-snap-type: y proximity; }
   background: var(--ph, var(--line));
 }
 .work-nav__next .work-nav__thumb { margin-left: auto; }
-.work-nav__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), opacity 1s var(--ease); }
+.work-nav__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), opacity 0.4s ease; }
 .work-nav a:hover .work-nav__thumb img { transform: scale(1.04); }
 
 /* Footer: copyright and contact */
@@ -349,29 +363,31 @@ html.snap { scroll-snap-type: y proximity; }
 .pswp__button { opacity: 0.6; transition: opacity 0.3s; }
 .pswp__button:hover { opacity: 1; }
 
-/* Motion: blocks rise in as they scroll into view; photos fade in once loaded (motion.js) */
+/* Motion: blocks rise in as they scroll into view; photos fade in once loaded (motion.js).
+   Both are skipped when there is nothing to wait for: fast scrolling, or a photo that is already loaded. */
 .js .reveal {
   opacity: 0;
-  transform: translateY(36px);
-  transition: opacity 1.1s var(--ease) var(--delay, 0ms), transform 1.4s var(--ease) var(--delay, 0ms);
+  transform: translateY(14px);
+  transition: opacity 0.5s var(--ease) var(--delay, 0ms), transform 0.6s var(--ease) var(--delay, 0ms);
 }
 .js .reveal.is-in { opacity: 1; transform: none; }
+.js .reveal.is-instant { transition: none; }
 .js img.fade { opacity: 0; }
 .js img.fade.is-loaded { opacity: 1; }
+.js img.fade.is-instant { transition-property: transform; }
 .no-motion .reveal,
 .no-motion img.fade { opacity: 1 !important; transform: none !important; }
 
 /* Page changes: the clicked photo flies into place on the work page (browsers with view transitions) */
 @view-transition { navigation: auto; }
-::view-transition-group(photo) { animation-duration: 0.8s; animation-timing-function: var(--ease); }
+::view-transition-group(photo) { animation-duration: 0.45s; animation-timing-function: var(--ease); }
 ::view-transition-old(root),
-::view-transition-new(root) { animation-duration: 0.5s; }
+::view-transition-new(root) { animation-duration: 0.3s; }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
   .js .reveal,
   .js img.fade { opacity: 1; transform: none; transition: none; }
-  html.snap { scroll-snap-type: none; }
 }
 
 @media (max-width: 1100px) {
@@ -388,10 +404,11 @@ html.snap { scroll-snap-type: y proximity; }
   .site-header__actions { gap: 18px; }
   .masonry { --cols: 1; --gy: 52px; }
   main[data-size="small"] .masonry { --cols: 2; --gx: 8px; --gy: 8px; }
-  .section-title { margin-top: 88px; }
+  .feature,
   .feature__frame,
   .plate__link { width: min(100%, calc(70svh * var(--ar))); }
-  .plate { min-height: 0; padding: 7svh 0; }
+  .feature + .masonry { margin-top: 80px; }
+  .plate { padding: 6svh 0; }
   .work-head { padding-top: 7svh; }
   .work-nav { grid-template-columns: 1fr; gap: 40px; }
   .work-nav__next { text-align: left; }

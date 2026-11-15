@@ -56,6 +56,13 @@
     </div>
   </footer>
 
+  <script type="speculationrules">
+    {
+      "prefetch": [
+        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
   <script type="module" src="{{ root }}assets/js/theme.js"></script>
   {% block scripts %}{% endblock %}
   <script>

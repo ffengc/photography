@@ -35,6 +35,12 @@ SETTINGS = {
     'large': {'max_w': 2048, 'max_h': 2048, 'quality': 84},
     'small': {'max_w': 1600, 'max_h': 640, 'quality': 80},
 }
+# The tiny previews in the row under each cover are made from the small file. Their height is in the file name
+# (-t160), so changing it makes new files without renaming the others.
+TINY = {'max_w': 480, 'max_h': 160, 'quality': 72}
+# That row, as fractions of the tile's width: its height, the gap between previews, and the room kept for "+N".
+# Keep in step with .strip in assets/css/style.css.
+STRIP_HEIGHT, STRIP_GAP, STRIP_COUNT, STRIP_MAX = 0.08, 0.009, 0.09, 6
 FONTS = [
     ('/System/Library/Fonts/HelveticaNeue.ttc', 0),
     ('/System/Library/Fonts/Helvetica.ttc', 0),
@@ -105,6 +111,8 @@ def collect(data, originals):
     works, photos, ids = [], {}, set()
     for folder in folders:
         meta = config.get(folder.name) or {}
+        if meta.get('hidden'):
+            continue  # the whole folder stays off the site: nothing in it is read or processed
         wid = str(meta.get('id') or slugify(folder.name) or 'work-' + hashlib.sha1(folder.name.encode()).hexdigest()[:6])
         if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', wid):
             die(f'works: id "{wid}" for "{folder.name}" must be lowercase letters, digits and hyphens')
@@ -126,9 +134,13 @@ def collect(data, originals):
             pid = 'p-' + (slugify(path.stem) or hashlib.sha1(name.encode()).hexdigest()[:8])
             photos[key] = {'key': key, 'work': wid, 'path': path, 'entry': entry, 'pid': pid}
             keys.append(key)
-        works.append({'id': wid, 'folder': folder.name, 'meta': meta, 'keys': keys,
-                      'title': str(meta.get('title') or folder.name),
-                      'location': str(meta.get('location') or folder.name)})
+        cover = meta.get('cover')
+        if cover and f'{folder.name}/{cover}' not in photos:
+            die(f'works: cover "{cover}" of "{folder.name}" is not a photo in that folder (or is hidden)')
+        if keys:
+            works.append({'id': wid, 'folder': folder.name, 'meta': meta, 'keys': keys,
+                          'title': str(meta.get('title') or folder.name),
+                          'location': str(meta.get('location') or folder.name)})
     return works, photos
 
 
@@ -302,6 +314,7 @@ def process_all(photos, out, watermark):
             digest = hashlib.sha1(raw + settings_tag).hexdigest()[:12]
             small = f'photos/{info["work"]}/{digest}-s.webp'
             large = f'photos/{info["work"]}/{digest}-l.webp'
+            tiny = f'photos/{info["work"]}/{digest}-t{TINY["max_h"]}.webp'
             im = open_original(info['path'], raw, tmp)
             info['exif'], info['taken'] = read_exif(im)
             if (out / small).exists() and (out / large).exists():
@@ -312,10 +325,14 @@ def process_all(photos, out, watermark):
                     save_clean(add_watermark(fit(upright, cfg), watermark, font), out / rel, cfg['quality'])
                 made += 1
             im.close()
-            keep.update((small, large))
-            with Image.open(out / small) as s, Image.open(out / large) as l:
+            if not (out / tiny).exists():
+                with Image.open(out / small) as s:
+                    save_clean(fit(s.convert('RGB'), TINY), out / tiny, TINY['quality'])
+            keep.update((small, large, tiny))
+            with Image.open(out / small) as s, Image.open(out / large) as l, Image.open(out / tiny) as t:
                 color = '#%02x%02x%02x' % s.convert('RGB').resize((1, 1), Image.BOX).getpixel((0, 0))
-                info.update(small=small, large=large, w=s.width, h=s.height, lw=l.width, lh=l.height, color=color)
+                info.update(small=small, large=large, tiny=tiny, w=s.width, h=s.height, lw=l.width, lh=l.height,
+                            tw=t.width, th=t.height, color=color)
     return keep, made, reused
 
 
@@ -349,8 +366,14 @@ def fmt_range(dates):
 
 
 def arrange(data, works, photos, selected):
-    """Sort each work's photos by time and build the two home page orders."""
+    """Order each work's photos, and order the works two ways for the home page.
+
+    A work shows its cover first: its `cover` photo if set, else its first photo listed under `selected`, else its
+    earliest one. Its other selected photos follow in the order they are listed, then the rest by time.
+    Works are ordered by time, and curated: by where their photos first appear under `selected`, the rest after by time.
+    """
     newest = str((data.get('site') or {}).get('timeline') or 'newest').lower() != 'oldest'
+    rank = {key: i for i, key in enumerate(selected)}
     for info in photos.values():
         info['when'] = parse_date(info['entry'].get('date')) or info['taken']
     for work in works:
@@ -358,66 +381,67 @@ def arrange(data, works, photos, selected):
         fallback = parse_date(work['meta'].get('date')) or (min(known) if known else None)
         for key in work['keys']:
             photos[key]['sort'] = photos[key]['when'] or fallback  # undated photos sort with their work
-        work['keys'].sort(key=lambda k: (photos[k]['sort'] is None, photos[k]['sort'] or datetime.datetime.min, k))
+        timed = sorted(work['keys'], key=lambda k: (photos[k]['sort'] is None, photos[k]['sort'] or datetime.datetime.min, k))
+        picked = sorted((k for k in timed if k in rank), key=rank.get)
+        named = work['meta'].get('cover')
+        cover = f'{work["folder"]}/{named}' if named else (picked or timed)[0]
+        work['keys'] = [cover] + [k for k in picked if k != cover] + [k for k in timed if k != cover and k not in rank]
         work['dates'] = known or ([fallback] if fallback else [])
+        dates = [photos[k]['sort'] for k in work['keys'] if photos[k]['sort']]
+        work['when'] = (max(dates) if newest else min(dates)) if dates else None
+        work['rank'] = min((rank[k] for k in work['keys'] if k in rank), default=None)
 
-    def by_time(keys):
-        dated = sorted((k for k in keys if photos[k]['sort']), key=lambda k: (photos[k]['sort'], k), reverse=newest)
-        return dated + sorted(k for k in keys if not photos[k]['sort'])
-
-    chosen = set(selected)
-    everything = [k for work in works for k in work['keys']]
-    return {'selected': selected, 'rest': by_time([k for k in everything if k not in chosen]),
-            'timeline': by_time(everything)}
+    dated = sorted((w for w in works if w['when']), key=lambda w: (w['when'], w['id']), reverse=newest)
+    timeline = dated + sorted((w for w in works if not w['when']), key=lambda w: w['id'])
+    curated = sorted((w for w in timeline if w['rank'] is not None), key=lambda w: w['rank'])
+    return {'timeline': timeline, 'curated': curated + [w for w in timeline if w['rank'] is None]}
 
 
-def render(out, data, works, photos, orders):
+def render(out, data, photos, orders):
     env = Environment(loader=FileSystemLoader(str(REPO / 'templates')),
                       autoescape=select_autoescape(['html']), trim_blocks=True, lstrip_blocks=True)
     site = data.get('site') or {}
     common = {'site': site, 'year': datetime.date.today().year}
-    works = [work for work in works if work['keys']]
-    by_id = {work['id']: work for work in works}
-    chosen = set(orders['selected'])
+    works = orders['timeline']
 
-    def month(info):
-        if info['when']:
-            return info['when'].strftime('%B %Y')
-        work = by_id[info['work']]
-        return fmt_range(work['dates']) if work['dates'] else ''
+    def strip(keys, root):
+        """The row of small photos under a cover: as many as fit in one row, and how many are left over."""
+        shown, used = [], 0.0
+        for i, key in enumerate(keys):
+            width = photos[key]['tw'] / photos[key]['th'] * STRIP_HEIGHT + (STRIP_GAP if shown else 0)
+            count_room = STRIP_COUNT if i + 1 < len(keys) else 0  # "+N" follows unless this is the last photo
+            if len(shown) == STRIP_MAX or used + width + count_room > 1:
+                break
+            shown.append(key)
+            used += width
+        return ([{'src': root + photos[k]['tiny'], 'w': photos[k]['tw'], 'h': photos[k]['th'], 'color': photos[k]['color']}
+                 for k in shown], len(keys) - len(shown))
 
-    def tile(key, root, eager=False):
-        info = photos[key]
-        work = by_id[info['work']]
-        caption = str(info['entry'].get('caption') or '').strip()
-        return {'href': f'{root}w/{work["id"]}/#{info["pid"]}', 'small': root + info['small'], 'large': root + info['large'],
-                'w': info['w'], 'h': info['h'], 'lw': info['lw'], 'lh': info['lh'], 'ar': f'{info["w"] / info["h"]:.4f}',
-                'color': info['color'], 'title': work['title'], 'date': month(info), 'alt': caption or work['title'],
-                'eager': eager}
+    def tile(work, root, eager=False):
+        """One work on the home page: its cover, a row of its other photos, and a link to the cover on the work page."""
+        cover = photos[work['keys'][0]]
+        thumbs, more = strip(work['keys'][1:], root)
+        return {'href': f'{root}w/{work["id"]}/#{cover["pid"]}', 'small': root + cover['small'], 'large': root + cover['large'],
+                'w': cover['w'], 'h': cover['h'], 'lw': cover['lw'], 'lh': cover['lh'], 'ar': f'{cover["w"] / cover["h"]:.4f}',
+                'color': cover['color'], 'title': work['title'], 'date': fmt_range(work['dates']) if work['dates'] else '',
+                'alt': str(cover['entry'].get('caption') or '').strip() or work['title'],
+                'strip': thumbs, 'more': more, 'count': len(work['keys']), 'eager': eager}
 
-    selected = orders['selected']
-    home = env.get_template('home.html').render(
-        root='', **common,
-        feature=tile(selected[0], '') if selected else None,
-        selected=[tile(k, '', 0 < i < 7) for i, k in enumerate(selected)],
-        rest=[tile(k, '', not selected and i < 6) for i, k in enumerate(orders['rest'])],
-        timeline=[tile(k, '') for k in orders['timeline']])
+    home = env.get_template('home.html').render(root='', **common, views=[
+        {'id': 'curated', 'tiles': [tile(w, '', i in (1, 2)) for i, w in enumerate(orders['curated'])]},
+        {'id': 'timeline', 'tiles': [tile(w, '') for w in orders['timeline']]}])
     (out / 'index.html').write_text(home, encoding='utf-8')
 
-    # Previous / next work, newest first like the chronological view; the cover is a selected photo if there is one.
-    def latest(work):
-        dates = [photos[k]['sort'] for k in work['keys'] if photos[k]['sort']]
-        return max(dates) if dates else datetime.datetime.min
-    ordered = sorted(works, key=latest, reverse=True)
+    # Previous / next work follow the chronological order of the home page.
     root = '../../'
 
     def neighbour(work):
-        cover = photos[next((k for k in work['keys'] if k in chosen), work['keys'][0])]
+        cover = photos[work['keys'][0]]
         return {'title': work['title'], 'href': f'{root}w/{work["id"]}/', 'thumb': root + cover['small'],
                 'ar': f'{cover["w"] / cover["h"]:.4f}', 'color': cover['color']}
 
     page = env.get_template('work.html')
-    for index, work in enumerate(ordered):
+    for index, work in enumerate(works):
         meta = work['meta']
         count = len(work['keys'])
         parts = [work['location'] if work['location'] != work['title'] else '',
@@ -429,14 +453,15 @@ def render(out, data, works, photos, orders):
             entry = info['entry']
             caption = str(entry.get('caption') or '').strip()
             detail = [str(entry.get('location') or '').strip(), fmt_day(info['when']) if info['when'] else '']
-            shots.append({'pid': info['pid'], 'src': root + info['large'], 'lw': info['lw'], 'lh': info['lh'],
+            shots.append({'pid': info['pid'], 'src': root + info['large'], 'thumb': root + info['small'],
+                          'lw': info['lw'], 'lh': info['lh'],
                           'ar': f'{info["lw"] / info["lh"]:.4f}', 'color': info['color'], 'caption': caption,
                           'detail': ' · '.join(d for d in detail if d), 'exif': exif_line(info, meta),
                           'alt': caption or work['title']})
-        many = len(ordered) > 1
+        many = len(works) > 1
         html = page.render(root=root, **common, shots=shots,
-                           prev=neighbour(ordered[index - 1]) if many else None,
-                           next=neighbour(ordered[(index + 1) % len(ordered)]) if many else None,
+                           prev=neighbour(works[index - 1]) if many else None,
+                           next=neighbour(works[(index + 1) % len(works)]) if many else None,
                            work={'title': work['title'], 'meta': ' · '.join(p for p in parts if p),
                                  'note': str(meta.get('note') or '').strip()})
         target = out / 'w' / work['id'] / 'index.html'
@@ -492,11 +517,11 @@ def main():
     orders = arrange(data, works, photos, selected)
     if out != REPO:
         shutil.copytree(REPO / 'assets', out / 'assets', dirs_exist_ok=True)
-    page_count = render(out, data, works, photos, orders)
+    page_count = render(out, data, photos, orders)
     removed = clean_stale(out, keep, {work['id'] for work in works})
 
     print(f'{len(works)} works, {len(photos)} photos ({made} processed, {reused} unchanged), '
-          f'{len(selected)} selected, {page_count} pages, {removed} stale files removed.')
+          f'{page_count} pages, {removed} stale files removed.')
     print(f'All {len(keep)} images checked: no metadata.')
     undated = [key for key, info in photos.items() if not info['when']]
     if undated:

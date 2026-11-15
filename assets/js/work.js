@@ -1,4 +1,4 @@
-// Work page: an exhibition of one work. Photos settle one per screen, a counter follows along,
+// Work page: an exhibition of one work. The page scrolls freely; a counter follows along,
 // arrow keys move between photos, and clicking opens the photo full screen (image only).
 import './protect.js';
 import { fadeImages, reveal, reducedMotion } from './motion.js';
@@ -15,8 +15,8 @@ if (gallery) {
     pswpModule: () => import('../vendor/photoswipe/photoswipe.esm.min.js'),
     bgOpacity: 1,
     showHideAnimationType: reducedMotion ? 'none' : 'zoom',
-    showAnimationDuration: 450,
-    hideAnimationDuration: 400,
+    showAnimationDuration: 350,
+    hideAnimationDuration: 300,
     paddingFn: (viewport) => (viewport.x < 700 ? { top: 0, bottom: 0, left: 0, right: 0 } : { top: 40, bottom: 40, left: 40, right: 40 }),
   });
   lightbox.init();
@@ -24,7 +24,6 @@ if (gallery) {
 
 const plates = [...document.querySelectorAll('.plate')];
 if (plates.length > 1) {
-  document.documentElement.classList.add('snap');
   const now = document.querySelector('.counter__now');
   let current = 0;
 
@@ -38,19 +37,19 @@ if (plates.length > 1) {
   }, { rootMargin: '-50% 0px -50% 0px' });
   plates.forEach((plate) => watcher.observe(plate));
 
+  // Returns false past the last photo, so the key scrolls on to the end of the page as usual.
   const go = (step) => {
-    const target = plates[Math.min(plates.length - 1, Math.max(0, current + step))];
-    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+    const behavior = reducedMotion ? 'auto' : 'smooth';
+    const index = current + step;
+    if (index >= plates.length) return false;
+    if (index < 0) scrollTo({ top: 0, behavior });
+    else plates[index].querySelector('.plate__link').scrollIntoView({ behavior, block: 'center' });
+    return true;
   };
 
   document.addEventListener('keydown', (event) => {
     if (document.querySelector('.pswp--open') || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (['ArrowDown', 'ArrowRight', 'j'].includes(event.key)) {
-      event.preventDefault();
-      go(1);
-    } else if (['ArrowUp', 'ArrowLeft', 'k'].includes(event.key)) {
-      event.preventDefault();
-      go(-1);
-    }
+    const step = ['ArrowDown', 'ArrowRight', 'j'].includes(event.key) ? 1 : ['ArrowUp', 'ArrowLeft', 'k'].includes(event.key) ? -1 : 0;
+    if (step && go(step)) event.preventDefault();
   });
 }

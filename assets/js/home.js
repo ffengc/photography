@@ -1,13 +1,15 @@
-// Home page: "Selected" vs "Chronological", large vs small photos (remembered per browser), and the masonry columns.
+// Home page: every work in "Curated" or "Chronological" order, large or small photos (remembered per browser), and the masonry columns.
 import './protect.js';
 import { fadeImages, reveal } from './motion.js';
 
 const STORAGE_KEY = 'photography:home';
-const VIEWS = ['selected', 'timeline'];
+const VIEWS = ['curated', 'timeline'];
 const SIZES = ['large', 'small'];
+// The real width of one column, so the browser downloads the right file. Keep in step with style.css:
+// main is at most 1560px wide; side padding 48/32/18px; column gaps 56/40px (large) and 16/16/8px (small).
 const IMAGE_SIZES = {
-  large: '(min-width: 700px) 46vw, 92vw',
-  small: '(min-width: 1100px) 24vw, (min-width: 700px) 32vw, 48vw',
+  large: '(min-width: 1561px) 704px, (min-width: 1101px) calc(50vw - 76px), (min-width: 701px) calc(50vw - 52px), calc(100vw - 36px)',
+  small: '(min-width: 1561px) 354px, (min-width: 1101px) calc(25vw - 36px), (min-width: 701px) calc(33.4vw - 32px), calc(50vw - 22px)',
 };
 
 const main = document.querySelector('main');
@@ -32,7 +34,7 @@ function save() {
 
 const stored = load();
 const state = {
-  view: VIEWS.includes(stored.view) ? stored.view : 'selected',
+  view: VIEWS.includes(stored.view) ? stored.view : 'curated',
   size: SIZES.includes(stored.size) ? stored.size : 'large',
 };
 
@@ -44,18 +46,21 @@ function layout(grid, force = false) {
   if (!force && grid.dataset.layout === key) return;
   grid.dataset.layout = key;
   grid.tiles ||= [...grid.querySelectorAll('.tile')];
+  const shown = grid.tiles.map((tile) => getComputedStyle(tile).display !== 'none'); // read everything before moving anything
   const columns = Array.from({ length: cols }, () => Object.assign(document.createElement('div'), { className: 'masonry__col' }));
   const heights = new Array(cols).fill(0);
-  const captionHeight = state.size === 'large' ? 0.12 : 0; // caption below each photo, relative to column width
-  for (const tile of grid.tiles) {
-    if (getComputedStyle(tile).display === 'none') {
+  // Heights below each cover, relative to the column width: the caption, and the row of small photos.
+  const captionHeight = state.size === 'large' ? 0.12 : 0;
+  const stripHeight = 0.09;
+  grid.tiles.forEach((tile, i) => {
+    if (!shown[i]) {
       columns[0].append(tile);
-      continue;
+      return;
     }
     const shortest = heights.indexOf(Math.min(...heights));
     columns[shortest].append(tile);
-    heights[shortest] += 1 / Number(tile.dataset.ar) + captionHeight;
-  }
+    heights[shortest] += 1 / Number(tile.dataset.ar) + captionHeight + ('strip' in tile.dataset ? stripHeight : 0);
+  });
   grid.replaceChildren(...columns);
   grid.classList.add('is-laid');
 }
@@ -65,7 +70,7 @@ function apply() {
   main.dataset.size = state.size;
   for (const button of toolbar.querySelectorAll('button[data-view]')) button.setAttribute('aria-pressed', String(button.dataset.view === state.view));
   for (const button of toolbar.querySelectorAll('button[data-size]')) button.setAttribute('aria-pressed', String(button.dataset.size === state.size));
-  for (const img of document.querySelectorAll('.tile img')) img.sizes = IMAGE_SIZES[state.size];
+  for (const img of document.querySelectorAll('.tile__frame img')) img.sizes = IMAGE_SIZES[state.size];
   for (const grid of grids) layout(grid);
 }
 
@@ -90,12 +95,12 @@ addEventListener('resize', () => {
   resizeTimer = setTimeout(() => grids.forEach((grid) => layout(grid)), 150);
 });
 
-// The clicked photo flies into place on the work page (browsers with cross-document view transitions).
+// The clicked cover flies into place at the top of its work page (browsers with cross-document view transitions).
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a.tile, a.feature');
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   for (const img of document.querySelectorAll('main img')) img.style.viewTransitionName = '';
-  link.querySelector('img').style.viewTransitionName = 'photo';
+  link.querySelector('.tile__frame img, .feature__frame img').style.viewTransitionName = 'photo';
 });
 
 // Coming back (back button): clear the name so the next click can use it again.
