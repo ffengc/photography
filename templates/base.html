@@ -16,9 +16,8 @@
       root.className = root.className.replace('no-js', 'js');
     })();
   </script>
-  {% if site.homepage %}
-  <link rel="icon" href="{{ site.homepage }}images/favicon.ico">
-  {% endif %}
+  <link rel="icon" href="{{ root }}assets/img/favicon.ico" sizes="32x32">
+  <link rel="icon" href="{{ root }}assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="{{ root }}assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ root }}assets/css/style.css">

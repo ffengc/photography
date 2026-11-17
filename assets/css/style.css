@@ -165,6 +165,7 @@ main {
 
 .feature__frame,
 .plate__link {
+  position: relative;
   display: block;
   width: min(100%, calc(76svh * var(--ar)));
   aspect-ratio: var(--ar);
@@ -202,7 +203,7 @@ main {
 .tile { display: block; container-type: inline-size; }
 .tile--dup { display: none; }
 
-.tile__frame { display: block; overflow: hidden; background: var(--ph, var(--line)); }
+.tile__frame { position: relative; display: block; overflow: hidden; background: var(--ph, var(--line)); }
 .tile__frame img {
   display: block;
   width: 100%;
@@ -254,6 +255,22 @@ main[data-size="small"] .masonry { --cols: 4; --gx: 16px; --gy: 16px; }
 main[data-size="small"] .tile__caption { display: none; }
 main[data-size="small"] .tile--dup { display: block; }
 main[data-size="small"] .feature { display: none; }
+/* Hovering a small photo shows it in the cover's frame; leaving the row brings the cover back (home.js). */
+.tile__frame .preview,
+.feature__frame .preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.tile__frame .preview.is-shown,
+.feature__frame .preview.is-shown { opacity: 1; }
+.strip.is-scrubbing .strip__thumb { opacity: 0.4; }
+.strip.is-scrubbing .strip__thumb.is-active { opacity: 1; }
+
 main[data-size="small"] .feature + .masonry { margin-top: 36px; }
 main[data-size="small"] .strip__more { font-size: 9px; }
 main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }

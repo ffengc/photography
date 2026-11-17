@@ -9,7 +9,7 @@
 {% if t.strip or t.more %}
 <span class="strip" aria-hidden="true">
   {% for s in t.strip %}
-  <span class="strip__thumb" style="--ph: {{ s.color }}; aspect-ratio: {{ s.w }} / {{ s.h }}"><img class="fade" src="{{ s.src }}" width="{{ s.w }}" height="{{ s.h }}" alt="" loading="lazy" decoding="async" draggable="false"></span>
+  <span class="strip__thumb" data-href="{{ s.href }}" data-srcset="{{ s.small }} {{ s.sw }}w, {{ s.large }} {{ s.lw }}w" style="--ph: {{ s.color }}; aspect-ratio: {{ s.w }} / {{ s.h }}"><img class="fade" src="{{ s.src }}" width="{{ s.w }}" height="{{ s.h }}" alt="" loading="lazy" decoding="async" draggable="false"></span>
   {% endfor %}
   {% if t.more %}
   <span class="strip__more">+{{ t.more }}</span>

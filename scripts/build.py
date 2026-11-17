@@ -404,8 +404,12 @@ def render(out, data, photos, orders):
     common = {'site': site, 'year': datetime.date.today().year}
     works = orders['timeline']
 
-    def strip(keys, root):
-        """The row of small photos under a cover: as many as fit in one row, and how many are left over."""
+    def strip(work, keys, root):
+        """The row of small photos under a cover: as many as fit in one row, and how many are left over.
+
+        Each one also carries its full-size files and its place on the work page, so hovering it can show it in the
+        cover's frame and clicking it can open it.
+        """
         shown, used = [], 0.0
         for i, key in enumerate(keys):
             width = photos[key]['tw'] / photos[key]['th'] * STRIP_HEIGHT + (STRIP_GAP if shown else 0)
@@ -414,13 +418,15 @@ def render(out, data, photos, orders):
                 break
             shown.append(key)
             used += width
-        return ([{'src': root + photos[k]['tiny'], 'w': photos[k]['tw'], 'h': photos[k]['th'], 'color': photos[k]['color']}
+        return ([{'src': root + photos[k]['tiny'], 'w': photos[k]['tw'], 'h': photos[k]['th'], 'color': photos[k]['color'],
+                  'href': f'{root}w/{work["id"]}/#{photos[k]["pid"]}', 'small': root + photos[k]['small'], 'sw': photos[k]['w'],
+                  'large': root + photos[k]['large'], 'lw': photos[k]['lw']}
                  for k in shown], len(keys) - len(shown))
 
     def tile(work, root, eager=False):
         """One work on the home page: its cover, a row of its other photos, and a link to the cover on the work page."""
         cover = photos[work['keys'][0]]
-        thumbs, more = strip(work['keys'][1:], root)
+        thumbs, more = strip(work, work['keys'][1:], root)
         return {'href': f'{root}w/{work["id"]}/#{cover["pid"]}', 'small': root + cover['small'], 'large': root + cover['large'],
                 'w': cover['w'], 'h': cover['h'], 'lw': cover['lw'], 'lh': cover['lh'], 'ar': f'{cover["w"] / cover["h"]:.4f}',
                 'color': cover['color'], 'title': work['title'], 'date': fmt_range(work['dates']) if work['dates'] else '',

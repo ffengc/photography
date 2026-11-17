@@ -95,15 +95,84 @@ addEventListener('resize', () => {
   resizeTimer = setTimeout(() => grids.forEach((grid) => layout(grid)), 150);
 });
 
-// The clicked cover flies into place at the top of its work page (browsers with cross-document view transitions).
+// Hovering a small photo shows it in the big frame above; leaving the row brings the cover back.
+// While a small photo is shown, the tile links to it, so a click opens that photo. On a phone, a tap on a small photo does.
+const frameOf = (link) => link.querySelector('.tile__frame, .feature__frame');
+
+function previewOf(frame) {
+  let img = frame.querySelector('img.preview');
+  if (!img) {
+    img = Object.assign(document.createElement('img'), { className: 'preview', alt: '', decoding: 'async', draggable: false });
+    frame.append(img);
+  }
+  return img;
+}
+
+// Start downloading a row's photos as soon as the pointer reaches it, so moving along the row feels instant.
+const warmed = new WeakSet();
+function warm(strip, sizes) {
+  if (warmed.has(strip)) return;
+  warmed.add(strip);
+  for (const thumb of strip.querySelectorAll('.strip__thumb')) Object.assign(new Image(), { sizes, srcset: thumb.dataset.srcset });
+}
+
+function pointTo(link, href) {
+  link.dataset.cover ||= link.getAttribute('href');
+  link.setAttribute('href', href);
+}
+
+function show(thumb) {
+  const link = thumb.closest('a.tile, a.feature');
+  const strip = thumb.closest('.strip');
+  const frame = frameOf(link);
+  const sizes = frame.querySelector('img:not(.preview)').sizes || `${Math.round(frame.clientWidth)}px`;
+  warm(strip, sizes);
+  pointTo(link, thumb.dataset.href);
+  strip.classList.add('is-scrubbing');
+  for (const other of strip.querySelectorAll('.strip__thumb')) other.classList.toggle('is-active', other === thumb);
+  const img = previewOf(frame);
+  img.sizes = sizes;
+  if (img.getAttribute('srcset') !== thumb.dataset.srcset) img.srcset = thumb.dataset.srcset;
+  if (img.classList.contains('is-shown')) return; // already showing a photo: the browser swaps once the new one has loaded
+  const wanted = thumb.dataset.srcset;
+  img.decode().then(() => {
+    if (img.getAttribute('srcset') === wanted && strip.classList.contains('is-scrubbing')) img.classList.add('is-shown');
+  }, () => {});
+}
+
+function hide(link) {
+  if (link.dataset.cover) link.setAttribute('href', link.dataset.cover);
+  link.querySelector('.strip')?.classList.remove('is-scrubbing');
+  for (const thumb of link.querySelectorAll('.strip__thumb.is-active')) thumb.classList.remove('is-active');
+  frameOf(link).querySelector('img.preview')?.classList.remove('is-shown');
+}
+
+document.addEventListener('pointerover', (event) => {
+  if (event.pointerType !== 'mouse') return;
+  const thumb = event.target.closest('.strip__thumb');
+  if (thumb) show(thumb);
+});
+
+document.addEventListener('pointerout', (event) => {
+  if (event.pointerType !== 'mouse') return;
+  const strip = event.target.closest('.strip');
+  if (strip && !strip.contains(event.relatedTarget)) hide(strip.closest('a.tile, a.feature'));
+});
+
+// The photo being shown flies into place on its work page (browsers with cross-document view transitions).
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a.tile, a.feature');
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const thumb = event.target.closest('.strip__thumb');
+  if (thumb) pointTo(link, thumb.dataset.href);
   for (const img of document.querySelectorAll('main img')) img.style.viewTransitionName = '';
-  link.querySelector('.tile__frame img, .feature__frame img').style.viewTransitionName = 'photo';
+  const preview = link.querySelector('img.preview.is-shown');
+  const flying = preview || (thumb ? null : link.querySelector('.tile__frame img, .feature__frame img'));
+  if (flying) flying.style.viewTransitionName = 'photo'; // a tap on a small photo without a preview just cross-fades
 });
 
-// Coming back (back button): clear the name so the next click can use it again.
+// Coming back (back button): bring every cover back and clear the name so the next click can use it again.
 addEventListener('pageshow', () => {
   for (const img of document.querySelectorAll('main img')) img.style.viewTransitionName = '';
+  for (const link of document.querySelectorAll('a[data-cover]')) hide(link);
 });
