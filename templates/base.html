@@ -24,7 +24,17 @@
 </head>
 <body>
   <header class="site-header">
+    {% if has_music %}
+    <div class="site-header__start">
+      <a class="brand" href="{{ root or './' }}"><span class="brand__name">{{ site.author }}</span></a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="{{ root or './' }}"{% if section == 'photographs' %} aria-current="{{ 'page' if not root else 'true' }}"{% endif %}>Photography</a>
+        <a href="{{ root }}music/"{% if section == 'music' %} aria-current="page"{% endif %}>Music</a>
+      </nav>
+    </div>
+    {% else %}
     <a class="brand" href="{{ root or './' }}"><span class="brand__name">{{ site.author }}</span><span class="brand__tag">Photography</span></a>
+    {% endif %}
     <div class="site-header__actions">
       <button type="button" class="theme-toggle" data-mode="auto" hidden>
         <svg class="icon-auto" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
@@ -46,8 +56,10 @@
     <div class="site-footer__inner">
       <p class="site-footer__name">© {{ year }} {{ site.author }}</p>
       <div class="site-footer__text">
-        <p>All rights reserved. All photographs on this site were taken by {{ site.author }} and are protected by copyright. Please do not download, copy, modify, or use them for commercial or any other purpose without written permission.</p>
+        {% block footer_text %}
+        <p>All rights reserved. All photographs in this portfolio were taken by {{ site.author }} and are protected by copyright. Please do not download, copy, modify, or use them for commercial or any other purpose without written permission.</p>
         <p>本站所有摄影作品均由 {{ site.author }} 拍摄，版权所有。未经书面授权，请勿下载、转载、修改，或用于商业及其他任何用途。</p>
+        {% endblock %}
         {% if site.email %}
         <p>For licensing or other inquiries 如需授权或其他事宜：<a href="mailto:{{ site.email }}">{{ site.email | replace('@', ' [at] ') }}</a></p>
         {% endif %}
@@ -58,7 +70,7 @@
   <script type="speculationrules">
     {
       "prefetch": [
-        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link" }, "eagerness": "moderate" }
+        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link, .site-nav a" }, "eagerness": "moderate" }
       ]
     }
   </script>

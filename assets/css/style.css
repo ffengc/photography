@@ -56,7 +56,12 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
 
 /* Small uppercase labels used across the site */
 .brand__tag,
+.site-nav a,
 .home-link,
+.song__meta,
+.song__links a,
+.stage__head p,
+.shot__date,
 .theme-toggle,
 .switch button,
 .back-link,
@@ -83,6 +88,13 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
 .brand { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
 .brand__name { font: 400 27px/1 var(--serif); letter-spacing: 0.005em; }
 .brand__tag { color: var(--muted); }
+
+/* Photography / Music, when the site has a Music page */
+.site-header__start { display: flex; align-items: baseline; gap: 34px; min-width: 0; }
+.site-nav { display: flex; gap: 22px; }
+.site-nav a { color: var(--muted); white-space: nowrap; transition: color 0.3s; }
+.site-nav a:hover,
+.site-nav a[aria-current] { color: var(--fg); }
 
 .site-header__actions { display: flex; align-items: center; gap: 28px; }
 
@@ -345,6 +357,93 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
 .work-nav__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), opacity 0.4s ease; }
 .work-nav a:hover .work-nav__thumb img { transform: scale(1.04); }
 
+/* Music page: the song (its cover and video, photos from the recording, credits), then photos from the stage */
+.song {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 64px;
+  align-items: end;
+  padding-top: 36px;
+}
+
+.song__player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--ph, var(--line));
+}
+.song__play { position: absolute; inset: 0; display: block; cursor: pointer; }
+/* The cover keeps its shape in the middle; the build fills the space beside it with the cover's edge colours (--sides). */
+.song__art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--sides, none);
+  transition: transform 1.6s var(--ease);
+}
+.song__art img { display: block; width: auto; height: 100%; max-width: 100%; object-fit: cover; transition: opacity 0.4s ease; }
+.song__play:hover .song__art { transform: scale(1.015); }
+.song__icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: rgba(15, 15, 15, 0.4);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform 0.5s var(--ease), background-color 0.3s;
+}
+.song__icon svg { width: 32px; height: 32px; margin-left: 3px; fill: #fff; }
+.song__play:hover .song__icon { transform: scale(1.06); background-color: rgba(15, 15, 15, 0.58); }
+.song__video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+
+.song__studio { display: flex; gap: 8px; margin-top: 8px; }
+.song__photo { flex: none; display: block; height: 72px; overflow: hidden; background: var(--ph, var(--line)); cursor: zoom-in; }
+.song__photo img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: opacity 0.3s; }
+.song__photo:hover img { opacity: 1; }
+
+.song__title { margin: 0; font: 400 clamp(46px, 5vw, 72px)/1 var(--serif); letter-spacing: 0.02em; }
+.song__meta { margin: 22px 0 0; color: var(--muted); }
+.song__note { max-width: 470px; margin: 26px 0 0; font: 400 20px/1.5 var(--serif); }
+.song__links { display: flex; flex-wrap: wrap; gap: 14px 30px; margin: 30px 0 0; }
+.song__links a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.3s;
+}
+.song__links a:hover { text-decoration-color: currentColor; }
+.song__credits {
+  max-width: 520px;
+  margin: 34px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.song__credits span { white-space: nowrap; }
+
+.stage { margin-top: 160px; }
+.stage__head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 44px; }
+.stage__head h2 { margin: 0; font: 400 clamp(34px, 3.4vw, 50px)/1 var(--serif); }
+.stage__head p { margin: 0; color: var(--muted); }
+
+.masonry.stage__grid { --cols: 3; --gx: 36px; --gy: 56px; }
+.shot { display: block; margin: 0; }
+.shot__frame { position: relative; display: block; overflow: hidden; background: var(--ph, var(--line)); cursor: zoom-in; }
+.shot__frame img { display: block; width: 100%; height: auto; transition: transform 1.4s var(--ease), opacity 0.4s ease; }
+.shot__frame:hover img { transform: scale(1.03); }
+.shot__caption { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 14px; }
+.shot__date { color: var(--muted); }
+.shot__label { font: 400 19px/1.2 var(--serif); }
+
 /* Footer: copyright and contact */
 .site-footer {
   max-width: var(--max);
@@ -411,6 +510,8 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
   :root { --pad: 32px; }
   .masonry { --gx: 40px; --gy: 68px; }
   main[data-size="small"] .masonry { --cols: 3; }
+  .song { gap: 40px; }
+  .masonry.stage__grid { --cols: 2; --gx: 28px; --gy: 48px; }
 }
 
 @media (max-width: 700px) {
@@ -418,6 +519,10 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
   .site-header { padding-top: 20px; padding-bottom: 20px; }
   .brand__name { font-size: 23px; }
   .brand__tag { display: none; }
+  /* The section links get a row of their own under the name */
+  .site-header { flex-wrap: wrap; row-gap: 12px; }
+  .site-header__start { display: contents; }
+  .site-nav { order: 3; width: 100%; }
   .site-header__actions { gap: 18px; }
   .masonry { --cols: 1; --gy: 52px; }
   main[data-size="small"] .masonry { --cols: 2; --gx: 8px; --gy: 8px; }
@@ -433,4 +538,12 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
   .counter { display: none; }
   .site-footer { padding-top: 110px; }
   .site-footer__inner { grid-template-columns: 1fr; }
+  .song { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 8px; }
+  .song__icon { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+  .song__icon svg { width: 26px; height: 26px; margin-left: 2px; }
+  .song__photo { height: 64px; }
+  .song__note { font-size: 19px; }
+  .stage { margin-top: 110px; }
+  .stage__head { margin-bottom: 30px; }
+  .masonry.stage__grid { --cols: 1; --gy: 40px; }
 }

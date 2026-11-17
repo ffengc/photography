@@ -40,7 +40,13 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="../../"><span class="brand__name">Fengcheng Yu</span><span class="brand__tag">Photography</span></a>
+    <div class="site-header__start">
+      <a class="brand" href="../../"><span class="brand__name">Fengcheng Yu</span></a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="../../" aria-current="true">Photography</a>
+        <a href="../../music/">Music</a>
+      </nav>
+    </div>
     <div class="site-header__actions">
       <button type="button" class="theme-toggle" data-mode="auto" hidden>
         <svg class="icon-auto" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
@@ -137,7 +143,7 @@
     <div class="site-footer__inner">
       <p class="site-footer__name">© 2026 Fengcheng Yu</p>
       <div class="site-footer__text">
-        <p>All rights reserved. All photographs on this site were taken by Fengcheng Yu and are protected by copyright. Please do not download, copy, modify, or use them for commercial or any other purpose without written permission.</p>
+        <p>All rights reserved. All photographs in this portfolio were taken by Fengcheng Yu and are protected by copyright. Please do not download, copy, modify, or use them for commercial or any other purpose without written permission.</p>
         <p>本站所有摄影作品均由 Fengcheng Yu 拍摄，版权所有。未经书面授权，请勿下载、转载、修改，或用于商业及其他任何用途。</p>
         <p>For licensing or other inquiries 如需授权或其他事宜：<a href="mailto:yufc779@gmail.com">yufc779 [at] gmail.com</a></p>
       </div>
@@ -147,7 +153,7 @@
   <script type="speculationrules">
     {
       "prefetch": [
-        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link" }, "eagerness": "moderate" }
+        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link, .site-nav a" }, "eagerness": "moderate" }
       ]
     }
   </script>

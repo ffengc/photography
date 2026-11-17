@@ -397,11 +397,15 @@ def arrange(data, works, photos, selected):
     return {'timeline': timeline, 'curated': curated + [w for w in timeline if w['rank'] is None]}
 
 
+def make_env():
+    return Environment(loader=FileSystemLoader(str(REPO / 'templates')),
+                       autoescape=select_autoescape(['html']), trim_blocks=True, lstrip_blocks=True)
+
+
 def render(out, data, photos, orders):
-    env = Environment(loader=FileSystemLoader(str(REPO / 'templates')),
-                      autoescape=select_autoescape(['html']), trim_blocks=True, lstrip_blocks=True)
+    env = make_env()
     site = data.get('site') or {}
-    common = {'site': site, 'year': datetime.date.today().year}
+    common = {'site': site, 'year': datetime.date.today().year, 'section': 'photographs', 'has_music': bool(data.get('music'))}
     works = orders['timeline']
 
     def strip(work, keys, root):
@@ -476,6 +480,154 @@ def render(out, data, photos, orders):
     return 1 + len(works)
 
 
+MONTHS = {m: i for i, m in enumerate(('jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'), 1)}
+DAY_PREFIX = r'([a-z]{3})(\d{1,2})-(\d{4})(?!\d)'
+
+
+def name_date(name):
+    """'apr09-2023-sysu.JPG' -> (datetime(2023, 4, 9), 'apr09-2023'), or (None, None) when the name starts with no date."""
+    m = re.match(DAY_PREFIX, name.lower())
+    if not m or m.group(1) not in MONTHS:
+        return None, None
+    try:
+        when = datetime.datetime(int(m.group(3)), MONTHS[m.group(1)], int(m.group(2)))
+    except ValueError:
+        return None, None
+    return when, f'{m.group(1)}{when.day:02d}-{when.year}'
+
+
+def collect_music(data, originals):
+    """The Music page: the song, and the performance photos in `music.folder` (a folder inside the originals folder).
+
+    These are photos of the user taken by others: no watermark and no camera settings. Their dates come from the
+    file names, because their EXIF dates are when the files were saved. A collage listed under `split` becomes one
+    photo per box; piece n of a collage is called "<file name>#n".
+    """
+    cfg = data.get('music')
+    if not cfg:
+        return None
+    folder = (originals / str(cfg.get('folder') or '')).resolve()
+    if originals not in folder.parents or not folder.is_dir():
+        die(f'music: folder "{cfg.get("folder")}" not found inside {originals}')
+    files = {p.name: p for p in sorted(folder.iterdir(), key=lambda p: p.name.lower())
+             if p.is_file() and p.suffix.lower() in IMAGE_EXTS and not p.name.startswith('.')}
+    split = cfg.get('split') or {}
+    for name, boxes in split.items():
+        if name not in files:
+            die(f'music: "{name}" under split is not in {folder}')
+        if not (isinstance(boxes, list) and boxes and all(
+                isinstance(b, list) and len(b) == 4 and all(isinstance(v, int) for v in b) for b in boxes)):
+            die(f'music: split of "{name}" must be a list of boxes like [left, top, right, bottom]')
+    labels = {}
+    for key, text in (cfg.get('labels') or {}).items():
+        day = name_date(str(key))[1]
+        if not day:
+            die(f'music: label "{key}" is not a date like dec18-2023')
+        labels[day] = str(text)
+    items = {}
+    for name, path in files.items():
+        boxes = split.get(name) or [None]
+        when, day = name_date(name)
+        rest = Path(re.sub(DAY_PREFIX, '', name.lower(), count=1)).stem
+        seq = re.search(r'-(\d+)$', rest)  # "-2": a later photo of the same day
+        for i, box in enumerate(boxes, 1):
+            key = f'{name}#{i}' if len(boxes) > 1 else name
+            items[key] = {'key': key, 'path': path, 'box': box, 'when': when, 'label': labels.get(day, ''),
+                          'order': (int(seq.group(1)) if seq else 1, i)}
+    unused = set(labels) - {name_date(name)[1] for name in files}
+    if unused:
+        die(f'music: no photo is dated {", ".join(sorted(unused))} (labels)')
+    song = dict(cfg.get('song') or {})
+    refs = [r for r in [song.get('cover')] + list(song.get('studio') or []) if r]
+    for ref in refs:
+        if ref not in items:
+            die(f'music: "{ref}" in song is not a photo in {folder} (piece n of a collage is "<file name>#n")')
+    stage = [item for key, item in items.items() if key not in refs]
+    undated = sorted(item['key'] for item in stage if item['when'] is None)
+    if undated:
+        die(f'music: no date at the start of the file name of {", ".join(undated)}; name them like apr09-2023-....jpg')
+    stage.sort(key=lambda item: (-item['when'].toordinal(), item['order'], item['key']))
+    used = set(refs) | {item['key'] for item in stage}
+    return {'cfg': cfg, 'song': song, 'items': {k: v for k, v in items.items() if k in used}, 'stage': stage}
+
+
+def process_plain(items, out, sub='music'):
+    """Web files for photos that are not the user's photography: an optional crop, no watermark, no metadata."""
+    tag = json.dumps([SETTINGS, 'plain'], sort_keys=True)
+    keep, made = set(), 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for item in items:
+            raw = item['path'].read_bytes()
+            digest = hashlib.sha1(raw + (tag + json.dumps(item['box'])).encode()).hexdigest()[:12]
+            small, large = f'photos/{sub}/{digest}-s.webp', f'photos/{sub}/{digest}-l.webp'
+            if not ((out / small).exists() and (out / large).exists()):
+                im = open_original(item['path'], raw, tmp)
+                upright = to_srgb(ImageOps.exif_transpose(im))
+                im.close()
+                if item['box']:
+                    left, top, right, bottom = item['box']
+                    if not (0 <= left < right <= upright.width and 0 <= top < bottom <= upright.height):
+                        die(f'music: box {item["box"]} is outside {item["path"].name} ({upright.width}x{upright.height})')
+                    upright = upright.crop((left, top, right, bottom))
+                for rel, cfg in ((large, SETTINGS['large']), (small, SETTINGS['small'])):
+                    save_clean(fit(upright, cfg), out / rel, cfg['quality'])
+                made += 1
+            keep.update((small, large))
+            with Image.open(out / small) as s, Image.open(out / large) as l:
+                color = '#%02x%02x%02x' % s.convert('RGB').resize((1, 1), Image.BOX).getpixel((0, 0))
+                item.update(small=small, large=large, w=s.width, h=s.height, lw=l.width, lh=l.height, color=color)
+    return keep, made
+
+
+def side_fill(path, stops=16):
+    """CSS background for the space beside a cover shown in a wider frame: its left and right edge colours, top to bottom."""
+    with Image.open(path) as im:
+        im = im.convert('RGB')
+        band = max(1, im.width // 40)
+
+        def edge(left):
+            column = im.crop((left, 0, left + band, im.height)).resize((1, stops), Image.BOX)
+            return ', '.join('#%02x%02x%02x' % column.getpixel((0, y)) for y in range(stops))
+
+        return (f'linear-gradient({edge(0)}) left / 50% 100% no-repeat, '
+                f'linear-gradient({edge(im.width - band)}) right / 50% 100% no-repeat')
+
+
+def render_music(out, data, music):
+    root = '../'
+    site = data.get('site') or {}
+    song = music['song']
+
+    def view(item, alt=''):
+        date = fmt_day(item['when']) if item['when'] else ''
+        return {'small': root + item['small'], 'large': root + item['large'], 'w': item['w'], 'h': item['h'],
+                'lw': item['lw'], 'lh': item['lh'], 'ar': f'{item["w"] / item["h"]:.4f}', 'color': item['color'],
+                'date': date, 'label': item['label'],
+                'alt': alt or ', '.join(t for t in (f'{site.get("author", "")} on stage', item['label'], date) if t)}
+
+    shots = [view(item) for item in music['stage']]
+    years = sorted({item['when'].year for item in music['stage']})
+    song_view = None
+    if song.get('title'):
+        bv, nid = song.get('bilibili'), song.get('netease')
+        song_view = {
+            'title': str(song['title']), 'band': str(song.get('band') or ''), 'year': str(song.get('year') or ''),
+            'note': str(song.get('note') or '').strip(), 'credits': [str(c) for c in song.get('credits') or []],
+            'bilibili': f'https://www.bilibili.com/video/{bv}/' if bv else '',
+            'embed': f'https://player.bilibili.com/player.html?bvid={bv}&autoplay=1&danmaku=0&high_quality=1' if bv else '',
+            'netease': f'https://music.163.com/#/song?id={nid}' if nid else '',
+            'poster': dict(view(music['items'][song['cover']]), sides=side_fill(out / music['items'][song['cover']]['small']))
+                      if song.get('cover') else None,
+            'studio': [view(music['items'][r], f'Recording {song["title"]}') for r in song.get('studio') or []]}
+    html = make_env().get_template('music.html').render(
+        root=root, site=site, year=datetime.date.today().year, section='music', has_music=True,
+        song=song_view, shots=shots,
+        span=(f'{years[0]} – {years[-1]}' if len(years) > 1 else str(years[0])) if years else '')
+    target = out / 'music' / 'index.html'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(html, encoding='utf-8')
+
+
 def clean_stale(out, keep, work_ids):
     """Delete images and work pages that the current build no longer produces."""
     removed = 0
@@ -515,8 +667,16 @@ def main():
             die(f'selected: "{key}" is listed twice')
         selected.append(key)
 
+    music = collect_music(data, originals)  # checked before any image work, so mistakes in gallery.yaml fail fast
+    if music and 'music' in {work['id'] for work in works}:
+        die('works: the id "music" is taken by the Music page; give that folder another id in gallery.yaml')
+
     watermark = str((data.get('site') or {}).get('watermark') or '')
     keep, made, reused = process_all(photos, out, watermark)
+    if music:
+        music_keep, music_made = process_plain(music['items'].values(), out)
+        keep |= music_keep
+        made += music_made
     dirty = [rel for rel in sorted(keep) if not is_clean(out / rel)]
     if dirty:
         die('metadata found in: ' + ', '.join(dirty))
@@ -524,6 +684,11 @@ def main():
     if out != REPO:
         shutil.copytree(REPO / 'assets', out / 'assets', dirs_exist_ok=True)
     page_count = render(out, data, photos, orders)
+    if music:
+        render_music(out, data, music)
+        page_count += 1
+    elif (out / 'music' / 'index.html').exists():
+        (out / 'music' / 'index.html').unlink()
     removed = clean_stale(out, keep, {work['id'] for work in works})
 
     print(f'{len(works)} works, {len(photos)} photos ({made} processed, {reused} unchanged), '
