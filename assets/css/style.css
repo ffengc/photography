@@ -58,6 +58,7 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
 .brand__tag,
 .site-nav a,
 .home-link,
+.instagram-link,
 .song__meta,
 .song__links a,
 .stage__head p,
@@ -66,6 +67,7 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
 .switch button,
 .back-link,
 .tile__date,
+.signoff__label,
 .work-head__meta,
 .plate__detail,
 .work-nav__label {
@@ -98,8 +100,10 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
 
 .site-header__actions { display: flex; align-items: center; gap: 28px; }
 
-.home-link { color: var(--muted); white-space: nowrap; transition: color 0.3s; }
-.home-link:hover { color: var(--fg); }
+.home-link,
+.instagram-link { color: var(--muted); white-space: nowrap; transition: color 0.3s; }
+.home-link:hover,
+.instagram-link:hover { color: var(--fg); }
 
 .theme-toggle {
   display: inline-flex;
@@ -286,6 +290,20 @@ main[data-size="small"] .feature { display: none; }
 main[data-size="small"] .feature + .masonry { margin-top: 36px; }
 main[data-size="small"] .strip__more { font-size: 9px; }
 main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
+
+/* Home: after the last work, a line saying where to find more */
+.signoff { display: block; width: fit-content; margin: 150px auto 0; text-align: center; }
+/* The indent balances the letter-spacing after the last letter, so the label is centred over the name. */
+.signoff__label { display: block; margin-bottom: 16px; text-indent: 0.16em; color: var(--muted); }
+.signoff__name {
+  font: 400 32px/1.1 var(--serif);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.4s;
+}
+.signoff:hover .signoff__name { text-decoration-color: currentColor; }
 
 /* Work page: one work (a single photo or a series), shown like an exhibition */
 .back-link { display: inline-block; color: var(--muted); transition: color 0.3s; }
@@ -514,6 +532,12 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
   .masonry.stage__grid { --cols: 2; --gx: 28px; --gy: 48px; }
 }
 
+/* A narrow window that still has the one-row header: with the Instagram link in it, the items sit closer so that they fit. */
+@media (max-width: 760px) {
+  .site-header__start { gap: 24px; }
+  .site-header__actions { gap: 18px; }
+}
+
 @media (max-width: 700px) {
   :root { --pad: 18px; }
   .site-header { padding-top: 20px; padding-bottom: 20px; }
@@ -524,6 +548,10 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
   .site-header__start { display: contents; }
   .site-nav { order: 3; width: 100%; }
   .site-header__actions { gap: 18px; }
+  /* Instagram doesn't fit in the first row on a narrow phone, so it sits at the end of the section row, under "Homepage".
+     Its padding makes it easier to tap; bottom + padding is the header's bottom padding. */
+  .site-header--nav { position: relative; }
+  .site-header--nav .instagram-link { position: absolute; right: var(--pad); bottom: 10px; padding: 10px 0 10px 12px; }
   .masonry { --cols: 1; --gy: 52px; }
   main[data-size="small"] .masonry { --cols: 2; --gx: 8px; --gy: 8px; }
   /* Two narrow columns: "+N" takes less room, so it still fits at the end of a full row. */
@@ -532,6 +560,8 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
   .feature__frame,
   .plate__link { width: min(100%, calc(70svh * var(--ar))); }
   .feature + .masonry { margin-top: 80px; }
+  .signoff { margin-top: 100px; }
+  .signoff__name { font-size: 27px; }
   .plate { padding: 6svh 0; }
   .work-head { padding-top: 7svh; }
   .work-nav { grid-template-columns: 1fr; gap: 40px; }

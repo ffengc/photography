@@ -3,6 +3,7 @@ site:
   author: Fengcheng Yu
   homepage: https://ffengc.github.io/
   email: yufc779@gmail.com
+  instagram: fungshing.photo   # Instagram 账号，不带 @。删掉这一行，网站上的 Instagram 链接就都没有了
   watermark: "© Fengcheng Yu"   # 改水印文字后，所有图片会重新生成
   timeline: newest             # 按时间排时：newest 新的在前，oldest 旧的在前
 

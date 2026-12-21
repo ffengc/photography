@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="{{ root }}assets/css/style.css">
 </head>
 <body>
-  <header class="site-header">
+  {% set instagram_url = 'https://www.instagram.com/' ~ site.instagram ~ '/' if site.instagram else '' %}
+  <header class="site-header{% if has_music %} site-header--nav{% endif %}">
     {% if has_music %}
     <div class="site-header__start">
       <a class="brand" href="{{ root or './' }}"><span class="brand__name">{{ site.author }}</span></a>
@@ -42,6 +43,9 @@
         <svg class="icon-dark" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>
         <span class="theme-toggle__label">Auto</span>
       </button>
+      {% if instagram_url %}
+      <a class="instagram-link" href="{{ instagram_url }}" target="_blank" rel="me noopener">Instagram ↗</a>
+      {% endif %}
       {% if site.homepage %}
       <a class="home-link" href="{{ site.homepage }}">Homepage ↗</a>
       {% endif %}

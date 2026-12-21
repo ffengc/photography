@@ -71,6 +71,14 @@
   {% endif %}
 </section>
 {% endfor %}
+
+{# After the last work: where to find more. #}
+{% if instagram_url %}
+<a class="signoff reveal" href="{{ instagram_url }}" target="_blank" rel="me noopener">
+  <span class="signoff__label">More on Instagram</span>
+  <span class="signoff__name">@{{ site.instagram }}</span>
+</a>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
