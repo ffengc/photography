@@ -6,13 +6,14 @@ site:
   watermark: "© Fengcheng Yu"   # 改水印文字后，所有图片会重新生成
   timeline: newest             # 按时间排时：newest 新的在前，oldest 旧的在前
 
-# 封面和顺序：每组作品在网站上只出现一次，一张大封面，下面一行小图是这组的其他照片。
+# 封面和顺序：每组作品在网站上只出现一次，一张大封面，下面一行小图是这组的全部照片（第一张是封面）。
 # 这里按想要的顺序，列出每组作品的封面，写法："文件夹名/文件名"（上下挪动就能调顺序）。
-#   - 一组写了多张时，第一张是封面，其余的排在小图的最前面。
+#   - 一组写了多张时，第一张是封面，其余的在小图里紧跟在封面后面。
 #   - 没写到的作品排在后面（按时间），封面自动用最早的一张。
 # 网站上 Curated 页按这里的顺序，Chronological 页按时间，两页内容一样。
 selected:
   - "Lugard Road, Hong Kong/IMG_4430.JPG"   # the best，排第一
+  - "Lower Antelope Canyon/IMG_7334.JPG"
   - "Hot Creek Geologic Site, Mammoth Lakes/IMG_7313.JPG"
   - "Hot Creek Geologic Site, Mammoth Lakes/IMG_6726.JPG"
   - "SF/IMG_6786.JPG"
@@ -65,6 +66,16 @@ works:
   "Kangding":
     id: kangding
     note: ""
+
+  "Lower Antelope Canyon":
+    id: lower-antelope-canyon
+    note: ""
+    # 这组是美图导出的：IMG_7333–7335 的拍摄时间变成了导出时间（2026-12-20），IMG_7332 没有时间和相机信息。
+    # 知道实际拍摄日期的话可以补上；想给 IMG_7332 显示相机的话，把 camera 那行的 # 去掉：
+    # camera: Sony α7C II
+    # photos:
+    #   IMG_7332.JPG:
+    #     date: 2026-12-20
 
   "Lugard Road, Hong Kong":
     id: lugard-road-hong-kong

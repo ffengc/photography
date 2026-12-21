@@ -4,7 +4,7 @@
 <span class="tile__caption"><span class="tile__title">{{ t.title }}</span><span class="tile__date">{{ t.date }}</span></span>
 {% endmacro %}
 
-{# The other photos of a series, in a row under its cover. #}
+{# A series' photos in a row under its cover, starting with the cover itself. A single photo has no row. #}
 {% macro strip(t) %}
 {% if t.strip or t.more %}
 <span class="strip" aria-hidden="true">
@@ -20,7 +20,7 @@
 
 {% macro label(t) %}{% if t.count > 1 %} aria-label="{{ t.title }}, {{ t.count }} photographs"{% endif %}{% endmacro %}
 
-{# One work in the grid: its cover, the row of its other photos, and its name. #}
+{# One work in the grid: its cover, the row of its photos, and its name. #}
 {% macro tile(t, extra='') %}
 <a class="tile reveal{{ extra }}" href="{{ t.href }}" data-ar="{{ t.ar }}"{% if t.strip or t.more %} data-strip{% endif %}{{ label(t) }}>
   <span class="tile__frame" style="--ph: {{ t.color }}; aspect-ratio: {{ t.w }} / {{ t.h }}">

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lower Antelope Canyon · Fengcheng Yu Photography</title>
+  <meta name="description" content="Lower Antelope Canyon, photographed by Fengcheng Yu">
+  <script>
+    // Theme before first paint: the visitor's choice, or by local time (light 7:00–19:00).
+    (function () {
+      var root = document.documentElement, mode = 'auto', hour = new Date().getHours();
+      try { mode = localStorage.getItem('photography:theme') || 'auto'; } catch (e) {}
+      if (mode !== 'light' && mode !== 'dark') mode = 'auto';
+      root.setAttribute('data-theme-mode', mode);
+      root.setAttribute('data-theme', mode === 'auto' ? (hour >= 7 && hour < 19 ? 'light' : 'dark') : mode);
+      root.className = root.className.replace('no-js', 'js');
+    })();
+  </script>
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="32x32">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/vendor/photoswipe/photoswipe.css">
+<script>
+  // First render. The photo the visitor came for shows at once if it is already downloaded, otherwise a small
+  // preview of it does; and its frame takes part in the page transition from the home page.
+  addEventListener('pagereveal', function (event) {
+    var asked = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var target = asked || document.querySelector('.plate');
+    var img = target && target.querySelector('img');
+    if (!img) return;
+    var frame = img.parentNode;
+    if (img.complete && img.naturalWidth) img.classList.add('is-loaded', 'is-instant');
+    else if (frame.dataset.thumb) frame.style.backgroundImage = 'url("' + frame.dataset.thumb + '")';
+    if (!event.viewTransition || !asked) return;  // previous/next links have no photo to fly in: they just cross-fade
+    frame.style.viewTransitionName = 'photo';
+    event.viewTransition.finished.finally(function () { frame.style.viewTransitionName = ''; });
+  });
+</script>
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__start">
+      <a class="brand" href="../../"><span class="brand__name">Fengcheng Yu</span></a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="../../" aria-current="true">Photography</a>
+        <a href="../../music/">Music</a>
+      </nav>
+    </div>
+    <div class="site-header__actions">
+      <button type="button" class="theme-toggle" data-mode="auto" hidden>
+        <svg class="icon-auto" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
+        <svg class="icon-light" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 .8v2M8 13.2v2M.8 8h2M13.2 8h2M2.9 2.9l1.4 1.4M11.7 11.7l1.4 1.4M2.9 13.1l1.4-1.4M11.7 4.3l1.4-1.4" stroke="currentColor" stroke-linecap="round"/></svg>
+        <svg class="icon-dark" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>
+        <span class="theme-toggle__label">Auto</span>
+      </button>
+      <a class="home-link" href="https://ffengc.github.io/">Homepage ↗</a>
+    </div>
+  </header>
+
+  <main>
+<a class="back-link" href="../../">← Index</a>
+
+<header class="work-head reveal">
+  <h1>Lower Antelope Canyon</h1>
+  <p class="work-head__meta">December 2026 · 4 photographs</p>
+</header>
+
+<div class="plates" id="gallery">
+  <figure class="plate" id="p-img-7334">
+    <a class="plate__link" href="../../photos/lower-antelope-canyon/cf345c2706c1-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/lower-antelope-canyon/cf345c2706c1-s.webp" style="--ar: 1.7778; --ph: #8e3c1c">
+      <img class="fade" src="../../photos/lower-antelope-canyon/cf345c2706c1-l.webp" width="2048" height="1152" alt="Lower Antelope Canyon" loading="eager" decoding="async" draggable="false">
+    </a>
+    <figcaption class="plate__label">
+      <p class="plate__detail">December 20, 2026</p>
+      <p class="plate__exif">Sony α7C II · E 28-75mm F2.8 A063 · 29mm · f/2.8 · 1/30s · ISO 250</p>
+    </figcaption>
+  </figure>
+  <figure class="plate" id="p-img-7332">
+    <a class="plate__link" href="../../photos/lower-antelope-canyon/8fd4a08aab09-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/lower-antelope-canyon/8fd4a08aab09-s.webp" style="--ar: 1.7778; --ph: #784333">
+      <img class="fade" src="../../photos/lower-antelope-canyon/8fd4a08aab09-l.webp" width="2048" height="1152" alt="Lower Antelope Canyon" loading="eager" decoding="async" draggable="false">
+    </a>
+  </figure>
+  <figure class="plate" id="p-img-7333">
+    <a class="plate__link" href="../../photos/lower-antelope-canyon/d4e10a8daabf-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/lower-antelope-canyon/d4e10a8daabf-s.webp" style="--ar: 1.7778; --ph: #9b4c28">
+      <img class="fade" src="../../photos/lower-antelope-canyon/d4e10a8daabf-l.webp" width="2048" height="1152" alt="Lower Antelope Canyon" loading="lazy" decoding="async" draggable="false">
+    </a>
+    <figcaption class="plate__label">
+      <p class="plate__detail">December 20, 2026</p>
+      <p class="plate__exif">Sony α7C II · E 28-75mm F2.8 A063 · 29mm · f/2.8 · 1/30s · ISO 160</p>
+    </figcaption>
+  </figure>
+  <figure class="plate" id="p-img-7335">
+    <a class="plate__link" href="../../photos/lower-antelope-canyon/56db2e4aecd8-l.webp" data-pswp-width="2048" data-pswp-height="1152" data-thumb="../../photos/lower-antelope-canyon/56db2e4aecd8-s.webp" style="--ar: 1.7778; --ph: #59423f">
+      <img class="fade" src="../../photos/lower-antelope-canyon/56db2e4aecd8-l.webp" width="2048" height="1152" alt="Lower Antelope Canyon" loading="lazy" decoding="async" draggable="false">
+    </a>
+    <figcaption class="plate__label">
+      <p class="plate__detail">December 20, 2026</p>
+      <p class="plate__exif">Sony α7C II · E 28-75mm F2.8 A063 · 28mm · f/2.8 · 1/30s · ISO 200</p>
+    </figcaption>
+  </figure>
+</div>
+
+<div class="counter" aria-hidden="true"><span class="counter__now">01</span> / 04</div>
+
+<nav class="work-nav reveal" aria-label="More works">
+  <a class="work-nav__prev" href="../../w/tsingtao/">
+    <span class="work-nav__label">Previous</span>
+    <span class="work-nav__title">Tsingtao</span>
+    <span class="work-nav__thumb" style="--ar: 1.7797; --ph: #57687a"><img class="fade" src="../../photos/tsingtao/53657ed4fa85-s.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+  </a>
+  <a class="work-nav__next" href="../../w/hot-creek-mammoth-lakes/">
+    <span class="work-nav__label">Next</span>
+    <span class="work-nav__title">Hot Creek Geologic Site, Mammoth Lakes</span>
+    <span class="work-nav__thumb" style="--ar: 1.7781; --ph: #5e5143"><img class="fade" src="../../photos/hot-creek-mammoth-lakes/729314682cb8-s.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+  </a>
+</nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p class="site-footer__name">© 2026 Fengcheng Yu</p>
+      <div class="site-footer__text">
+        <p>All rights reserved. All photographs in this portfolio were taken by Fengcheng Yu and are protected by copyright. Please do not download, copy, modify, or use them for commercial or any other purpose without written permission.</p>
+        <p>本站所有摄影作品均由 Fengcheng Yu 拍摄，版权所有。未经书面授权，请勿下载、转载、修改，或用于商业及其他任何用途。</p>
+        <p>For licensing or other inquiries 如需授权或其他事宜：<a href="mailto:yufc779@gmail.com">yufc779 [at] gmail.com</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="speculationrules">
+    {
+      "prefetch": [
+        { "where": { "selector_matches": "a.tile, a.feature, .work-nav a, a.back-link, .site-nav a" }, "eagerness": "moderate" }
+      ]
+    }
+  </script>
+  <script type="module" src="../../assets/js/theme.js"></script>
+<script type="module" src="../../assets/js/work.js"></script>
+  <script>
+    // If the motion script never runs (blocked or failed), show everything instead of leaving it hidden.
+    setTimeout(function () { if (!window.__motion) document.documentElement.classList.add('no-motion'); }, 2500);
+  </script>
+</body>
+</html>

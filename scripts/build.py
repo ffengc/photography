@@ -39,8 +39,8 @@ SETTINGS = {
 # (-t160), so changing it makes new files without renaming the others.
 TINY = {'max_w': 480, 'max_h': 160, 'quality': 72}
 # That row, as fractions of the tile's width: its height, the gap between previews, and the room kept for "+N".
-# Keep in step with .strip in assets/css/style.css.
-STRIP_HEIGHT, STRIP_GAP, STRIP_COUNT, STRIP_MAX = 0.08, 0.009, 0.09, 6
+# Keep in step with .strip in assets/css/style.css. The row holds at most STRIP_MAX previews: the cover and six others.
+STRIP_HEIGHT, STRIP_GAP, STRIP_COUNT, STRIP_MAX = 0.08, 0.009, 0.09, 7
 FONTS = [
     ('/System/Library/Fonts/HelveticaNeue.ttc', 0),
     ('/System/Library/Fonts/Helvetica.ttc', 0),
@@ -428,9 +428,12 @@ def render(out, data, photos, orders):
                  for k in shown], len(keys) - len(shown))
 
     def tile(work, root, eager=False):
-        """One work on the home page: its cover, a row of its other photos, and a link to the cover on the work page."""
+        """One work on the home page: its cover, a row of its photos, and a link to the cover on the work page.
+
+        The row starts with the cover itself, so a series of four shows four small photos. A single photo gets no row.
+        """
         cover = photos[work['keys'][0]]
-        thumbs, more = strip(work, work['keys'][1:], root)
+        thumbs, more = strip(work, work['keys'], root) if len(work['keys']) > 1 else ([], 0)
         return {'href': f'{root}w/{work["id"]}/#{cover["pid"]}', 'small': root + cover['small'], 'large': root + cover['large'],
                 'w': cover['w'], 'h': cover['h'], 'lw': cover['lw'], 'lh': cover['lh'], 'ar': f'{cover["w"] / cover["h"]:.4f}',
                 'color': cover['color'], 'title': work['title'], 'date': fmt_range(work['dates']) if work['dates'] else '',

@@ -237,7 +237,7 @@ main {
 .feature:hover .tile__title { text-decoration-color: currentColor; }
 .tile__date { flex: none; color: var(--muted); }
 
-/* A series shows its other photos in a row under the cover; "+N" stands for the ones that don't fit.
+/* A series shows all its photos in a row under the cover, the cover first; "+N" stands for the ones that don't fit.
    The row's height follows the tile's width, so the build knows how many fit (STRIP_* in scripts/build.py). */
 .strip { display: flex; gap: 6px; height: 54px; margin-top: 6px; overflow: hidden; }
 .tile .strip { gap: 0.9cqw; height: 8cqw; margin-top: 0.9cqw; }
@@ -526,6 +526,8 @@ main[data-size="small"] .tile:hover .tile__frame img { transform: scale(1.02); }
   .site-header__actions { gap: 18px; }
   .masonry { --cols: 1; --gy: 52px; }
   main[data-size="small"] .masonry { --cols: 2; --gx: 8px; --gy: 8px; }
+  /* Two narrow columns: "+N" takes less room, so it still fits at the end of a full row. */
+  main[data-size="small"] .strip__more { padding-left: 1px; letter-spacing: 0.04em; }
   .feature,
   .feature__frame,
   .plate__link { width: min(100%, calc(70svh * var(--ar))); }

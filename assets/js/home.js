@@ -96,6 +96,7 @@ addEventListener('resize', () => {
 });
 
 // Hovering a small photo shows it in the big frame above; leaving the row brings the cover back.
+// The first small photo is the cover itself: it goes the same way, and the frame keeps showing the cover.
 // While a small photo is shown, the tile links to it, so a click opens that photo. On a phone, a tap on a small photo does.
 const frameOf = (link) => link.querySelector('.tile__frame, .feature__frame');
 
